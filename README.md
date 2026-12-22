@@ -1,5 +1,8 @@
 # Symbolstorm — Agent Kit
 
+[![CI](https://github.com/AugustoSavi/symbolstorm/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AugustoSavi/symbolstorm/actions/workflows/ci.yml?query=branch%3Amain)
+![Coverage](https://img.shields.io/badge/coverage-95.8%25-brightgreen)
+
 - `AGENTS.md`: repository-wide project and engineering instructions.
 - `GAME_DESIGN_DOCUMENT.MD`: game design document and concept definition.
 - `agents/*.md`: specialist role briefs for subagents.
@@ -35,9 +38,10 @@ Individual map captures are available in
 
 ## Running locally
 
-Run `npm install`, then `npm run dev`. Vite listens on port 3000 on all network
-interfaces. Open `http://localhost:3000/` on the host, or
-`http://<host-LAN-address>:3000/` on a phone connected to the same network.
+Requires Node.js 22.12 or newer. Run `npm install`, then `npm run dev`. Vite
+listens on port 3000 on all network interfaces. Open `http://localhost:3000/`
+on the host, or `http://<host-LAN-address>:3000/` on a phone connected to the
+same network.
 Your firewall must allow connections to that port.
 
 Use WASD on a keyboard. On a touchscreen, drag on the game area to move and
@@ -46,9 +50,14 @@ release to stop. Weapons attack automatically.
 Each defeated enemy grants `5 × (current level + 1)` XP. For example, each
 kill at level 1 grants 10 XP. On level-up, choose an upgrade to resume play.
 
-Run `npm test` for unit/integration tests, `npm run test:e2e` for browser tests,
-`npm run lint` for linting and `npm run build` for the production build.
-Playwright's Chromium browser must be installed for the browser tests.
+Run `npm test` for unit/integration tests, `npm run test:coverage` to enforce
+the 90% statements/lines/functions and 80% branches thresholds,
+`npm run test:e2e` for browser tests, `npm run lint` for linting and
+`npm run build` for the production build. The GitHub Actions `CI` workflow runs
+formatting, linting, coverage-gated tests, build, and Playwright E2E on pushes
+and pull requests to `main`; the branch ruleset requires the `CI` check to pass
+before merging. Playwright's Chromium browser must be installed
+(`npx playwright install chromium`) for the browser tests.
 
 ## ASCII and Unicode glyphs
 

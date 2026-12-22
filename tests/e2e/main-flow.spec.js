@@ -70,6 +70,31 @@ for (const screen of screens) {
         return count;
       }, frame);
       expect(whitePixels).toBeGreaterThan(0);
+      // The player's health bar renders a green fill above the centered glyph.
+      const greenPixels = await page.evaluate(({ player }) => {
+        const canvas = document.querySelector('#game-canvas');
+        const ctx = canvas.getContext('2d');
+        const x = Math.max(0, Math.floor((player.x - 12) * player.scaleX));
+        const y = Math.max(0, Math.floor((player.y - 19) * player.scaleY));
+        const w = Math.min(canvas.width - x, Math.ceil(24 * player.scaleX));
+        const h = Math.min(canvas.height - y, Math.ceil(3 * player.scaleY));
+        const pixels = ctx.getImageData(x, y, w, h).data;
+        let count = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (
+            pixels[i + 3] > 0 &&
+            pixels[i] > 40 &&
+            pixels[i] < 110 &&
+            pixels[i + 1] > 140 &&
+            pixels[i + 2] > 50 &&
+            pixels[i + 2] < 110
+          ) {
+            count++;
+          }
+        }
+        return count;
+      }, frame);
+      expect(greenPixels).toBeGreaterThan(0);
     });
   });
 }

@@ -7,7 +7,7 @@
  * - Canvas drawing with proper scaling and centering
  * - World terrain/grid rendering
  * - Entity rendering with camera culling (ASCII and Unicode glyphs)
- * - Mini life bars (hp ratio) drawn above enemy glyphs
+ * - Mini life bars (hp ratio) drawn above player and enemy glyphs
  * - Transient attack effect animations (weapon shot rings and enemy contact rings)
  * - HUD and UI elements
  */
@@ -24,7 +24,7 @@ const MONOSPACE_ADVANCE_RATIO = 0.6;
 const UNICODE_FONT_FAMILY =
   '"DejaVu Sans Mono", "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", monospace';
 
-// Mini life bar drawn above enemy glyphs.
+// Mini life bar drawn above entity glyphs.
 const LIFE_BAR_WIDTH = 24;
 const LIFE_BAR_HEIGHT = 3;
 const LIFE_BAR_OFFSET_ABOVE = 16;
@@ -323,10 +323,14 @@ export class Renderer {
 
     // Draw player
     if (snapshot.player) {
-      const { x, y, symbol } = snapshot.player;
+      const { x, y, symbol, hp, maxHp } = snapshot.player;
       const { x: pSx, y: pSy } = this.toScreen(x, y);
       if (pSx >= 0 && pSx < canvasWidth && pSy >= 0 && pSy < canvasHeight) {
         this.drawEntity(symbol, x, y, '#ffffff', 16);
+        // Mini life bar above the player, from its snapshot hp / maxHp.
+        if (Number.isFinite(maxHp) && maxHp > 0 && Number.isFinite(hp)) {
+          this.drawMiniLifeBar(x, y, hp / maxHp);
+        }
       }
     }
 

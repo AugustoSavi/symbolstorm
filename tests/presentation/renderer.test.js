@@ -180,6 +180,57 @@ describe('mini life bar above enemies', () => {
   });
 });
 
+describe('mini life bar above player', () => {
+  it('render draws a mini life bar above the player from snapshot hp/maxHp', () => {
+    const canvas = canvasMock();
+    const renderer = new Renderer(canvas);
+    const player = Object.freeze({ x: 5, y: 5, symbol: '@', hp: 30, maxHp: 60 });
+    renderer.render({ player, enemies: [] }, 320, 240);
+    const { x, y } = renderer.toScreen(player.x, player.y);
+    const barY = y - 16 - 3;
+    expect(canvas.ctx.fillRect).toHaveBeenCalledTimes(2);
+    expect(canvas.ctx.fillRect).toHaveBeenNthCalledWith(1, x - 12, barY, 24, 3);
+    expect(canvas.ctx.fillRect).toHaveBeenNthCalledWith(2, x - 12, barY, 12, 3);
+  });
+
+  it('clamps the player life bar fill at full and empty health', () => {
+    const full = canvasMock();
+    new Renderer(full).render(
+      { player: { x: 5, y: 5, symbol: '@', hp: 120, maxHp: 100 }, enemies: [] },
+      320,
+      240,
+    );
+    expect(full.ctx.fillRect).toHaveBeenNthCalledWith(2, 148, 101, 24, 3);
+
+    const empty = canvasMock();
+    new Renderer(empty).render(
+      { player: { x: 5, y: 5, symbol: '@', hp: 0, maxHp: 100 }, enemies: [] },
+      320,
+      240,
+    );
+    expect(empty.ctx.fillRect).toHaveBeenNthCalledWith(2, 148, 101, 0, 3);
+  });
+
+  it('skips the player life bar when hp or maxHp is missing or invalid', () => {
+    for (const stats of [
+      {},
+      { hp: 5 },
+      { maxHp: 10 },
+      { hp: 5, maxHp: 0 },
+      { hp: 5, maxHp: -1 },
+      { hp: NaN, maxHp: 10 },
+    ]) {
+      const canvas = canvasMock();
+      new Renderer(canvas).render(
+        { player: { x: 5, y: 5, symbol: '@', ...stats }, enemies: [] },
+        320,
+        240,
+      );
+      expect(canvas.ctx.fillRect).not.toHaveBeenCalled();
+    }
+  });
+});
+
 describe('ASCII and Unicode entity glyph rendering', () => {
   it('keeps legacy ASCII coordinates and monospace font unchanged', () => {
     const canvas = canvasMock();
