@@ -16,6 +16,23 @@ Suggested delegation:
 
 Do not run multiple agents editing the same files concurrently.
 
+## Screenshots
+
+### Home
+
+![Symbolstorm main menu](.github/resources/home.png)
+
+### The Nine Circles
+
+![The nine circle maps in Symbolstorm](.github/resources/maps.png)
+
+Individual map captures are available in
+[`.github/resources/maps/`](.github/resources/maps).
+
+### Gameplay
+
+![Symbolstorm gameplay](.github/resources/gameplay.png)
+
 ## Running locally
 
 Run `npm install`, then `npm run dev`. Vite listens on port 3000 on all network
