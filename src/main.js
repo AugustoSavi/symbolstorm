@@ -1231,7 +1231,7 @@ function gameLoop(timestamp) {
       elapsedSeconds: snapshot.time,
       runDurationSeconds: snapshot.runDurationSeconds,
       aliveEnemies: snapshot.enemies.length,
-      maxEnemies: MAX_ENEMIES ?? 200,
+      maxEnemies: 200,
     });
   }
   updateRunUiVisibility();
