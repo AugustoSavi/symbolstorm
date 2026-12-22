@@ -8,9 +8,25 @@ import { BIOMES } from './domain/world/World.js';
 import { META_CATALOG } from './domain/progression/MetaProgression.js';
 import { WEAPON_BASE_DEFS } from './domain/weapon/Weapon.js';
 import { TouchGesture } from './presentation/input/touchGesture.js';
+import {
+  DEFAULT_CONTROL_BINDINGS,
+  CONTROL_ACTIONS,
+  assignGamepadBinding,
+  assignKeyBinding,
+  formatGamepadButton,
+  formatKeyboardCode,
+  getActionForKeyCode,
+  normalizeControlBindings,
+} from './presentation/input/controlBindings.js';
+import {
+  findPressedGamepadButtons,
+  formatControllerStatus,
+  GamepadInput,
+} from './presentation/input/gamepadInput.js';
 import { MetaStorage } from './infrastructure/persistence/MetaStorage.js';
 import { MetaProgressionService } from './application/progression/MetaProgressionService.js';
 import { SettingsStorage } from './infrastructure/persistence/SettingsStorage.js';
+import { ControlsStorage } from './infrastructure/persistence/ControlsStorage.js';
 import { AudioAdapter } from './infrastructure/audio/AudioAdapter.js';
 import difficulties from '../config/difficulties.json';
 
@@ -27,6 +43,12 @@ const metaService = new MetaProgressionService({
 
 const settingsStorage = new SettingsStorage({ storage: globalThis.localStorage ?? null });
 let settings = settingsStorage.load();
+const controlsStorage = new ControlsStorage({
+  storage: globalThis.localStorage ?? null,
+  normalize: normalizeControlBindings,
+  createDefault: () => normalizeControlBindings(DEFAULT_CONTROL_BINDINGS),
+});
+let controlBindings = controlsStorage.load();
 const audio = new AudioAdapter({
   createContext: () => {
     const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
@@ -116,6 +138,16 @@ const metaModal = document.getElementById('meta-modal');
 const metaCurrencies = document.getElementById('meta-currencies');
 const metaList = document.getElementById('meta-list');
 const metaCloseBtn = document.getElementById('meta-close');
+
+const controllerStatus = document.getElementById('controller-status');
+const mainRemapBtn = document.getElementById('main-remap');
+const pauseRemapBtn = document.getElementById('pause-remap');
+const keybindingsModal = document.getElementById('keybindings-modal');
+const keybindingsConnection = document.getElementById('keybindings-connection');
+const keybindingsStatus = document.getElementById('keybindings-status');
+const keybindingsList = document.getElementById('keybindings-list');
+const keybindingsResetBtn = document.getElementById('keybindings-reset');
+const keybindingsCloseBtn = document.getElementById('keybindings-close');
 
 const touchActions = document.getElementById('touch-actions');
 const actionDashBtn = document.getElementById('action-dash');
@@ -240,6 +272,7 @@ function closeAllTransientModals() {
     fusionModal,
     controlsModal,
     settingsModal,
+    keybindingsModal,
     metaModal,
     goOverModal,
   ]) {
@@ -256,6 +289,7 @@ function showMainMenu() {
   mainMenu.style.display = 'flex';
   refreshMenuOptions();
   updateRunUiVisibility();
+  mainStartBtn.focus({ preventScroll: true });
 }
 
 function hideMainMenu() {
@@ -385,6 +419,184 @@ function persistSettings() {
   settingsStorage.save(settings);
   audio.configure({ enabled: settings.soundEnabled, volume: settings.volume });
 }
+
+// ---------------------------------------------------------------------------
+// Controller detection and remappable keyboard/gamepad controls
+// ---------------------------------------------------------------------------
+
+function renderControllerStatus(gamepads) {
+  const statusText = formatControllerStatus(gamepads);
+  if (controllerStatus) {
+    controllerStatus.textContent = statusText;
+    controllerStatus.classList.toggle('connected', gamepads.length > 0);
+  }
+  if (keybindingsConnection) {
+    keybindingsConnection.textContent = statusText;
+    keybindingsConnection.classList.toggle('connected', gamepads.length > 0);
+  }
+}
+
+function persistControlBindings() {
+  controlsStorage.save(controlBindings);
+}
+
+function updateKeybindingsStatus(message) {
+  if (!keybindingsStatus) return;
+  keybindingsStatus.textContent =
+    message ?? 'Click a keyboard key or controller button to remap it. Esc cancels capture.';
+}
+
+function endBindingCapture({ refresh = true } = {}) {
+  if (keybindingCaptureTimer !== null) {
+    clearInterval(keybindingCaptureTimer);
+    keybindingCaptureTimer = null;
+  }
+  captureBinding = null;
+  capturePreviousButtons = new Set();
+  if (refresh) renderKeybindings();
+}
+
+function cancelBindingCapture() {
+  const wasCapturing = captureBinding !== null;
+  endBindingCapture();
+  if (wasCapturing) {
+    updateKeybindingsStatus();
+  }
+}
+
+function renderKeybindings() {
+  if (!keybindingsList) return;
+  keybindingsList.innerHTML = '';
+  for (const action of CONTROL_ACTIONS) {
+    const binding = controlBindings[action.id];
+    const row = document.createElement('div');
+    row.className = 'keybinding-row';
+    row.dataset.action = action.id;
+
+    const info = document.createElement('div');
+    info.className = 'keybinding-action';
+    const name = document.createElement('span');
+    name.className = 'keybinding-action-name';
+    name.textContent = action.label;
+    const desc = document.createElement('span');
+    desc.className = 'keybinding-action-desc';
+    desc.textContent = action.description;
+    info.appendChild(name);
+    info.appendChild(desc);
+    row.appendChild(info);
+
+    for (const kind of ['keyboard', 'gamepad']) {
+      const wrap = document.createElement('div');
+      const kindLabel = document.createElement('span');
+      kindLabel.className = 'keybinding-kind-label';
+      kindLabel.textContent = kind === 'keyboard' ? 'Keyboard' : 'Controller';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `keybinding-btn binding-${kind}`;
+      btn.dataset.action = action.id;
+      btn.dataset.kind = kind;
+      const isCapturing = captureBinding?.actionId === action.id && captureBinding?.kind === kind;
+      if (isCapturing) btn.classList.add('capturing');
+      const currentLabel =
+        kind === 'keyboard'
+          ? formatKeyboardCode(binding.key)
+          : formatGamepadButton(binding.gamepadButton);
+      btn.textContent = isCapturing
+        ? kind === 'keyboard'
+          ? 'Press a key...'
+          : 'Press a button...'
+        : currentLabel;
+      btn.setAttribute(
+        'aria-label',
+        `${action.label} ${kind === 'keyboard' ? 'keyboard key' : 'controller button'}: ${currentLabel}`,
+      );
+      btn.addEventListener('click', () => startBindingCapture(action.id, kind));
+
+      wrap.appendChild(kindLabel);
+      wrap.appendChild(btn);
+      row.appendChild(wrap);
+    }
+    keybindingsList.appendChild(row);
+  }
+}
+
+function applyKeyboardCapture(code) {
+  if (!captureBinding) return;
+  const { actionId } = captureBinding;
+  controlBindings = assignKeyBinding(controlBindings, actionId, code);
+  persistControlBindings();
+  endBindingCapture();
+  updateKeybindingsStatus(
+    `Bound ${CONTROL_ACTIONS.find((action) => action.id === actionId)?.label ?? actionId} to ${formatKeyboardCode(code)}.`,
+  );
+  const btn = keybindingsList?.querySelector(`.binding-keyboard[data-action="${actionId}"]`);
+  btn?.focus();
+}
+
+function applyGamepadCapture(buttonIndex) {
+  if (!captureBinding) return;
+  const { actionId } = captureBinding;
+  controlBindings = assignGamepadBinding(controlBindings, actionId, buttonIndex);
+  persistControlBindings();
+  endBindingCapture();
+  updateKeybindingsStatus(
+    `Bound ${CONTROL_ACTIONS.find((action) => action.id === actionId)?.label ?? actionId} to ${formatGamepadButton(buttonIndex)}.`,
+  );
+  const btn = keybindingsList?.querySelector(`.binding-gamepad[data-action="${actionId}"]`);
+  btn?.focus();
+}
+
+function startBindingCapture(actionId, kind) {
+  endBindingCapture({ refresh: false });
+  captureBinding = { actionId, kind };
+  renderKeybindings();
+  const actionLabel = CONTROL_ACTIONS.find((action) => action.id === actionId)?.label ?? actionId;
+  updateKeybindingsStatus(
+    kind === 'keyboard'
+      ? `Press a keyboard key for ${actionLabel}.`
+      : `Press a controller button for ${actionLabel}.`,
+  );
+  if (kind === 'gamepad') {
+    const connected = gamepadInput.refreshStatus();
+    capturePreviousButtons = findPressedGamepadButtons(connected);
+    keybindingCaptureTimer = setInterval(() => {
+      if (!captureBinding || captureBinding.kind !== 'gamepad') return;
+      const gamepads = gamepadInput.refreshStatus();
+      const pressed = findPressedGamepadButtons(gamepads);
+      let nextButton = null;
+      for (const index of pressed) {
+        if (!capturePreviousButtons.has(index)) {
+          nextButton = index;
+          break;
+        }
+      }
+      capturePreviousButtons = pressed;
+      if (nextButton !== null) applyGamepadCapture(nextButton);
+    }, 50);
+  }
+}
+
+function openKeybindingsModal() {
+  gamepadInput.refreshStatus();
+  renderKeybindings();
+  updateKeybindingsStatus();
+  keybindingsModal.style.display = 'flex';
+  keybindingsCloseBtn.focus();
+}
+
+function closeKeybindingsModal() {
+  cancelBindingCapture();
+  keybindingsModal.style.display = 'none';
+  if (mainMenu.style.display === 'flex') mainRemapBtn.focus();
+  else if (pauseModal.style.display === 'flex') pauseRemapBtn.focus();
+}
+
+const gamepadInput = new GamepadInput({
+  onStatusChange: renderControllerStatus,
+});
+
+gamepadInput.start();
 
 function formatCost(cost) {
   return Object.entries(cost)
@@ -521,6 +733,11 @@ function showWeaponSelectionModal(
     });
 
     optionsContainer.appendChild(btn);
+  }
+
+  // Focus the first weapon option so gamepad A can confirm it.
+  if (options.length > 0) {
+    optionsContainer.querySelector('button')?.focus();
   }
 
   cancelBtn.onclick = () => {
@@ -959,22 +1176,33 @@ function gameLoop(timestamp) {
 
 const heldKeys = new Set();
 const touchGesture = new TouchGesture();
+let gamepadMovement = { x: 0, y: 0 };
+
+// Controller detection and remappable keyboard/gamepad controls state.
+let captureBinding = null;
+let keybindingCaptureTimer = null;
+let capturePreviousButtons = new Set();
 
 function resetInput() {
   heldKeys.clear();
   touchGesture.cancel();
+  gamepadMovement = { x: 0, y: 0 };
   game.input = { x: 0, y: 0 };
 }
 
 window.addEventListener('blur', resetInput);
 
 function updateInputFromKeys() {
-  let x = 0;
-  let y = 0;
-  if (heldKeys.has('w')) y -= 1;
-  if (heldKeys.has('s')) y += 1;
-  if (heldKeys.has('a')) x -= 1;
-  if (heldKeys.has('d')) x += 1;
+  if (touchGesture.activeIdentifier !== null) return;
+  let x = gamepadMovement.x;
+  let y = gamepadMovement.y;
+  for (const code of heldKeys) {
+    const action = getActionForKeyCode(controlBindings, code);
+    if (action === 'moveLeft') x -= 1;
+    if (action === 'moveRight') x += 1;
+    if (action === 'moveUp') y -= 1;
+    if (action === 'moveDown') y += 1;
+  }
   const len = Math.hypot(x, y);
   if (len > 1) {
     x /= len;
@@ -991,6 +1219,7 @@ function isGameInputBlocked() {
     pauseModal.style.display === 'flex' ||
     controlsModal.style.display === 'flex' ||
     settingsModal.style.display === 'flex' ||
+    keybindingsModal.style.display === 'flex' ||
     fusionModal.style.display === 'flex' ||
     passiveModal.style.display === 'flex' ||
     metaModal.style.display === 'flex' ||
@@ -1000,6 +1229,29 @@ function isGameInputBlocked() {
 }
 
 document.addEventListener('keydown', (e) => {
+  // Binding capture intercepts all keyboard input until completed or cancelled.
+  if (captureBinding) {
+    if (captureBinding.kind === 'keyboard') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat) return;
+      const code = getEventCode(e);
+      if (code === 'Escape' && captureBinding.actionId !== 'pause') {
+        cancelBindingCapture();
+        return;
+      }
+      applyKeyboardCapture(code);
+      return;
+    }
+    if (captureBinding.kind === 'gamepad') {
+      if (e.key === 'Escape' || e.code === 'Escape') {
+        e.preventDefault();
+        cancelBindingCapture();
+      }
+      return;
+    }
+  }
+
   // Game Over / Results modal takes priority.
   if (goOverModal.style.display === 'flex') {
     if (e.key === 'Enter') {
@@ -1014,6 +1266,11 @@ document.addEventListener('keydown', (e) => {
 
   // Escape closes the top-most modal or toggles pause.
   if (e.key === 'Escape') {
+    if (keybindingsModal.style.display === 'flex') {
+      e.preventDefault();
+      closeKeybindingsModal();
+      return;
+    }
     if (controlsModal.style.display === 'flex') {
       e.preventDefault();
       closeControlsModal();
@@ -1041,34 +1298,44 @@ document.addEventListener('keydown', (e) => {
     }
   }
 
+  const action = getActionForKeyCode(controlBindings, getEventCode(e));
+  if (action === 'pause') {
+    if (pauseModal.style.display === 'flex') {
+      e.preventDefault();
+      if (!e.repeat) resumeGame();
+      return;
+    }
+    if (!isGameInputBlocked() && game.player?.isAlive() && game.weapons.length > 0) {
+      e.preventDefault();
+      if (!e.repeat) {
+        openPauseModal();
+        resetInput();
+      }
+      return;
+    }
+  }
+
   // Native button keyboard activation handles menus; do not move behind a modal.
   if (isGameInputBlocked()) return;
   if (!game.player || !game.player.isAlive()) return;
-
-  if (e.key === 'Escape') {
-    e.preventDefault();
-    openPauseModal();
-    resetInput();
-    return;
-  }
   if (!game.running) return;
 
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.key === 'Shift') {
+  if (action === 'dash') {
     e.preventDefault();
     if (!e.repeat && game.dash()) audio.play('dash');
     return;
   }
-  if (e.code === 'Space' || e.key === ' ') {
+  if (action === 'special') {
     e.preventDefault();
     if (!e.repeat && game.useSpecialAbility()) audio.play('special');
     return;
   }
-  if (e.key === 'e' || e.key === 'E') {
+  if (action === 'interact') {
     e.preventDefault();
     if (!e.repeat && game.interact()) audio.play('pickup');
     return;
   }
-  if (e.key === 'f' || e.key === 'F') {
+  if (action === 'fusion') {
     e.preventDefault();
     if (!e.repeat) {
       if (game.running) openPauseModal();
@@ -1076,21 +1343,198 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-
-  const key = e.key.toLowerCase();
-  if (key === 'w' || key === 'a' || key === 's' || key === 'd') {
-    heldKeys.add(key);
+  if (
+    action === 'moveUp' ||
+    action === 'moveDown' ||
+    action === 'moveLeft' ||
+    action === 'moveRight'
+  ) {
+    e.preventDefault();
+    heldKeys.add(getEventCode(e));
     updateInputFromKeys();
   }
 });
+
+function getEventCode(e) {
+  if (e.code) return e.code;
+  if (e.key === ' ') return 'Space';
+  if (typeof e.key === 'string' && e.key.length === 1) {
+    return `Key${e.key.toUpperCase()}`;
+  }
+  return e.key;
+}
 
 document.addEventListener('keyup', (e) => {
-  const key = e.key.toLowerCase();
-  if (key === 'w' || key === 'a' || key === 's' || key === 'd') {
-    heldKeys.delete(key);
+  if (heldKeys.delete(getEventCode(e))) {
     updateInputFromKeys();
   }
 });
+
+function getVisibleGamepadOverlay() {
+  const candidates = [
+    document.getElementById('level-up-modal'),
+    document.getElementById('enemy-stats-modal'),
+    goOverModal,
+    fusionModal,
+    keybindingsModal,
+    controlsModal,
+    settingsModal,
+    metaModal,
+    pauseModal,
+    weaponModal,
+    passiveModal,
+    mainMenu,
+  ];
+  return candidates.find((element) => element && element.style.display === 'flex') ?? null;
+}
+
+function getOverlayFocusables(overlay) {
+  return Array.from(
+    overlay.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled)'),
+  );
+}
+
+function cycleSelectValue(select, direction) {
+  const enabled = Array.from(select.options).filter((option) => !option.disabled);
+  if (enabled.length === 0) return false;
+  const currentIndex = enabled.findIndex((option) => option.value === select.value);
+  const startIndex = currentIndex < 0 ? (direction > 0 ? -1 : 0) : currentIndex;
+  const nextOption = enabled[(startIndex + direction + enabled.length) % enabled.length];
+  if (select.value !== nextOption.value) {
+    select.value = nextOption.value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  return true;
+}
+
+function adjustRangeValue(range, direction) {
+  const min = Number.isFinite(Number(range.min)) ? Number(range.min) : 0;
+  const max = Number.isFinite(Number(range.max)) ? Number(range.max) : 1;
+  const step = Number(range.step) > 0 ? Number(range.step) : 0.05;
+  const current = Number(range.value);
+  const decimals = String(step).split('.')[1]?.length ?? 0;
+  const next = Number(Math.min(max, Math.max(min, current + direction * step)).toFixed(decimals));
+  if (next !== current) {
+    range.value = String(next);
+    range.dispatchEvent(new Event('input', { bubbles: true }));
+    range.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  return true;
+}
+
+function handleGamepadUiNavigation(state) {
+  if (captureBinding) return false;
+  const overlay = getVisibleGamepadOverlay();
+  if (!overlay) return false;
+  const pressed = state.justPressedButtons;
+  if (pressed.length === 0) return false;
+  const focusables = getOverlayFocusables(overlay);
+  if (focusables.length === 0) return false;
+
+  const moveFocus = (direction) => {
+    const currentIndex = focusables.indexOf(document.activeElement);
+    if (currentIndex < 0) {
+      focusables[direction > 0 ? 0 : focusables.length - 1].focus();
+      return;
+    }
+    const nextIndex = (currentIndex + direction + focusables.length) % focusables.length;
+    focusables[nextIndex].focus();
+  };
+
+  for (const button of pressed) {
+    const active = document.activeElement;
+    const isSelect = active?.tagName === 'SELECT';
+    const isRange = active?.matches?.('input[type="range"]');
+    if (button === 12 || button === 13) {
+      moveFocus(button === 12 ? -1 : 1);
+      return true;
+    }
+    if (button === 14 || button === 15) {
+      const direction = button === 15 ? 1 : -1;
+      if (isSelect) {
+        cycleSelectValue(active, direction);
+      } else if (isRange) {
+        adjustRangeValue(active, direction);
+      } else {
+        moveFocus(direction);
+      }
+      return true;
+    }
+    if (button === 0) {
+      if (focusables.includes(active)) {
+        if (isSelect) {
+          cycleSelectValue(active, 1);
+        } else {
+          active.click();
+        }
+      } else {
+        moveFocus(1);
+      }
+      return true;
+    }
+    if (button === 1) {
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Escape',
+          code: 'Escape',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      return true;
+    }
+  }
+  return false;
+}
+
+function handleGamepadAction(action) {
+  if (action === 'pause') {
+    if (pauseModal.style.display === 'flex') {
+      resumeGame();
+      return;
+    }
+    if (
+      !isGameInputBlocked() &&
+      game.player?.isAlive() &&
+      game.weapons.length > 0 &&
+      !game.gameOver
+    ) {
+      openPauseModal();
+    }
+    return;
+  }
+  if (isGameInputBlocked()) return;
+  if (!game.player || !game.player.isAlive() || !game.running) return;
+  if (action === 'dash') {
+    if (game.dash()) audio.play('dash');
+  } else if (action === 'special') {
+    if (game.useSpecialAbility()) audio.play('special');
+  } else if (action === 'interact') {
+    if (game.interact()) audio.play('pickup');
+  } else if (action === 'fusion') {
+    openPauseModal();
+    openFusionModal();
+  }
+}
+
+function processGamepadInput() {
+  const state = gamepadInput.poll(controlBindings);
+  const nextMovement = isGameInputBlocked() ? { x: 0, y: 0 } : state.movement;
+  if (nextMovement.x !== gamepadMovement.x || nextMovement.y !== gamepadMovement.y) {
+    gamepadMovement = nextMovement;
+    updateInputFromKeys();
+  }
+  if (captureBinding) return;
+  if (handleGamepadUiNavigation(state)) return;
+  for (const action of state.justPressedActions) {
+    handleGamepadAction(action);
+  }
+}
+
+function gamepadLoop() {
+  processGamepadInput();
+  requestAnimationFrame(gamepadLoop);
+}
 
 // Touch drag movement; the first finger controls movement.
 canvas.addEventListener(
@@ -1152,16 +1596,26 @@ actionInteractBtn?.addEventListener('click', () => {
 mainStartBtn.addEventListener('click', startNewGame);
 mainStatsBtn.addEventListener('click', showEnemyStats);
 mainControlsBtn.addEventListener('click', openControlsModal);
+mainRemapBtn.addEventListener('click', openKeybindingsModal);
 mainSettingsBtn.addEventListener('click', openSettingsModal);
 mainMetaBtn.addEventListener('click', openMetaModal);
 controlsCloseBtn.addEventListener('click', closeControlsModal);
 settingsCloseBtn.addEventListener('click', closeSettingsModal);
+keybindingsCloseBtn.addEventListener('click', closeKeybindingsModal);
+keybindingsResetBtn.addEventListener('click', () => {
+  cancelBindingCapture();
+  controlBindings = normalizeControlBindings(DEFAULT_CONTROL_BINDINGS);
+  persistControlBindings();
+  renderKeybindings();
+  updateKeybindingsStatus('Controls reset to defaults.');
+});
 metaCloseBtn.addEventListener('click', closeMetaModal);
 fusionCloseBtn.addEventListener('click', closeFusionModal);
 pauseButton.addEventListener('click', openPauseModal);
 pauseResumeBtn.addEventListener('click', resumeGame);
 pauseFusionBtn.addEventListener('click', openFusionModal);
 pauseControlsBtn.addEventListener('click', openControlsModal);
+pauseRemapBtn.addEventListener('click', openKeybindingsModal);
 pauseSettingsBtn.addEventListener('click', openSettingsModal);
 pauseQuitBtn.addEventListener('click', quitToMainMenu);
 goRestartBtn.addEventListener('click', restartGame);
@@ -1182,6 +1636,7 @@ settingsVolume.addEventListener('input', () => {
 for (const [modal, close] of [
   [controlsModal, closeControlsModal],
   [settingsModal, closeSettingsModal],
+  [keybindingsModal, closeKeybindingsModal],
   [metaModal, closeMetaModal],
   [fusionModal, closeFusionModal],
 ]) {
@@ -1193,3 +1648,4 @@ for (const [modal, close] of [
 // Initialize: show main menu and sync settings UI.
 syncSettingsControls();
 showMainMenu();
+requestAnimationFrame(gamepadLoop);

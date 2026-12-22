@@ -45,7 +45,12 @@ same network.
 Your firewall must allow connections to that port.
 
 Use WASD on a keyboard. On a touchscreen, drag on the game area to move and
-release to stop. Weapons attack automatically.
+release to stop. Weapons attack automatically. USB and Bluetooth controllers are
+detected automatically (including Microsoft controllers): the left stick and
+D-pad move, A dashes, B interacts, X uses the special ability, Y opens Glyph
+Fusion, and Start pauses/resumes. Open **Remap Controls** to change any
+keyboard or controller binding; defaults are included and changes are stored
+locally.
 
 Each defeated enemy grants `5 × (current level + 1)` XP. For example, each
 kill at level 1 grants 10 XP. On level-up, choose an upgrade to resume play.
@@ -140,15 +145,23 @@ before merging. Playwright's Chromium browser must be installed
   guide table listing the function of every keyboard/touch control, menu
   button, results button, and dialog action. **Settings** toggles sound and
   adjusts volume; settings persist locally.
+- **Remap Controls** lists every keyboard and controller action with its
+  default binding. Click a binding to capture a new key or controller button
+  (conflicts swap automatically), reset to defaults at any time, and use the
+  auto-detected controller status shown in the menu. Gamepads also navigate
+  menus with D-pad/left stick, left/right (or A on a selector) changes dropdown
+  values, A confirms, and B goes back.
 - Keyboard controls: `WASD` move, `Shift` dash (brief immunity, 3s cooldown),
   `Space` special ability (20 energy, 8s cooldown, damages nearby enemies),
   `E` interact (paired portals, crystal harvesting for energy, nearby pickups),
   `F` Glyph Fusion menu, `Esc` pause/resume or close dialogs, `Enter` restart
   from results.
+- Controller controls: left stick / D-pad move, `A` dash, `B` interact, `X`
+  special ability, `Y` Glyph Fusion menu, `Start` pause/resume.
 - Touch controls: drag on the canvas to move, plus on-screen **Dash**,
   **Special**, and **Interact** buttons and a **Pause** button.
-- The pause menu offers Resume, Fuse Weapons, Controls & Buttons, Settings, and
-  Quit to Main Menu.
+- The pause menu offers Resume, Fuse Weapons, Controls & Buttons, Remap
+  Controls, Settings, and Quit to Main Menu.
 
 ## Run systems
 
