@@ -14,19 +14,20 @@
     "lint:fix": "eslint src --fix",
     "format": "prettier --write \"src/**/*.js\" \"*.{js,json,md}\"",
     "format:check": "prettier --check \"src/**/*.js\" \"*.{js,json,md}\"",
-    "ci": "npm run lint && npm run test && npm run build"
+    "ci": "npm run lint && npm run test:coverage && npm run build",
+    "test:coverage": "vitest run --coverage"
   },
-  "dependencies": {},
   "devDependencies": {
-    "vite": "^5.4.0",
-    "vitest": "^2.1.0",
+    "@playwright/test": "^1.48.0",
+    "@vitest/coverage-v8": "^2.1.9",
     "eslint": "^8.57.0",
-    "prettier": "^3.3.0",
-    "eslint-plugin-prettier": "^5.1.0",
     "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.1.0",
     "globals": "^15.9.0",
     "playwright": "^1.48.0",
-    "@playwright/test": "^1.48.0"
+    "prettier": "^3.3.0",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.0"
   },
   "engines": {
     "node": ">=20"

@@ -122,4 +122,32 @@ describe('Renderer player & enemy visibility regression guard', () => {
     const enemyCalls = canvas.fillTextCalls.filter((call) => call.text === unicodeType.symbol);
     expect(enemyCalls.length).toBeGreaterThan(0);
   });
+
+  it('draws a proportional mini life bar above the player from snapshot hp/maxHp', () => {
+    const random = new RandomProviderImpl('player-health-bar');
+    const game = new GameEngine({ random });
+    game.startRun({ seed: 'player-health-bar' });
+    const options = game.generateStartingWeaponOptions();
+    game.selectStartingWeapon(options[0]);
+
+    game.player.takeDamage(game.player.maxHp * 0.4);
+    const snapshot = game.snapshot();
+    expect(snapshot.player.maxHp).toBeGreaterThan(0);
+    expect(snapshot.player.hp).toBeGreaterThan(0);
+    expect(snapshot.player.hp).toBeLessThan(snapshot.player.maxHp);
+    const beforeRender = JSON.stringify(snapshot);
+
+    const canvas = new MockCanvas();
+    const renderer = new Renderer(canvas);
+    renderer.setup(800, 600);
+    renderer.render(snapshot, 800, 600);
+
+    const { x, y } = renderer.toScreen(snapshot.player.x, snapshot.player.y);
+    const barY = y - 16 - 3;
+    const ratio = snapshot.player.hp / snapshot.player.maxHp;
+    const expectedFill = Math.round(24 * Math.min(1, Math.max(0, ratio)));
+    expect(canvas.fillRectCalls).toContainEqual({ x: x - 12, y: barY, w: 24, h: 3 });
+    expect(canvas.fillRectCalls).toContainEqual({ x: x - 12, y: barY, w: expectedFill, h: 3 });
+    expect(JSON.stringify(snapshot)).toBe(beforeRender);
+  });
 });
