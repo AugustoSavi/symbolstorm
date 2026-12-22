@@ -18,8 +18,12 @@ export const test = base.extend({
 
 export { expect };
 
-export async function startRun(page, { strongest = false, freeze = false } = {}) {
+export async function startRun(page, options) {
   await page.goto('/');
+  return startRunFromMenu(page, options);
+}
+
+export async function startRunFromMenu(page, { strongest = false, freeze = false } = {}) {
   await expect(page.locator('#main-menu')).toBeVisible();
   await page.locator('#main-start').click();
   const modal = page.locator('#weapon-selection-modal');

@@ -4,7 +4,8 @@ export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.spec.js',
   timeout: 30_000,
-  expect: { timeout: 5_000 },
+  // Startup includes a five-second intro before the menu is available.
+  expect: { timeout: 7_000 },
   retries: 0,
   workers: 2,
   use: {

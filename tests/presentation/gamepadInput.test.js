@@ -98,9 +98,13 @@ describe('gamepad state reading', () => {
     const full = readGamepadState([makePad({ axes: [1, 0, 0, 0] })], bindings);
     expect(full.movement).toEqual({ x: 1, y: 0 });
 
-    const partial = readGamepadState([makePad({ axes: [GAMEPAD_AXIS_DEADZONE + 0.25, 0] })], bindings, {
-      deadZone: 0.25,
-    });
+    const partial = readGamepadState(
+      [makePad({ axes: [GAMEPAD_AXIS_DEADZONE + 0.25, 0] })],
+      bindings,
+      {
+        deadZone: 0.25,
+      },
+    );
     expect(partial.movement.x).toBeGreaterThan(0);
     expect(partial.movement.x).toBeLessThan(1);
 
@@ -213,6 +217,27 @@ describe('GamepadInput edge tracking and connection events', () => {
     pad.buttons[0] = { pressed: true, value: 1 };
     frame = input.poll(bindings);
     expect(frame.justPressedButtons).toEqual([0]);
+  });
+
+  it('emits one menu direction per stick tilt, with a lower release threshold', () => {
+    const pad = makePad();
+    const bindings = createDefaultControlBindings();
+    const input = new GamepadInput({ getGamepads: () => [pad], target: makeTarget() });
+    const tilt = (x, y) => {
+      pad.axes = [x, y];
+      return input.poll(bindings).justPressedStickDirection;
+    };
+
+    expect(tilt(0.4, 0)).toBeNull();
+    expect(tilt(0.6, -0.9)).toBe('up');
+    expect(tilt(0.1, -0.4)).toBeNull();
+    expect(tilt(1, 0)).toBeNull();
+    expect(tilt(0.1, 0.1)).toBeNull();
+    expect(tilt(0.8, 0.2)).toBe('right');
+    expect(tilt(0, 0)).toBeNull();
+    expect(tilt(-1, 0)).toBe('left');
+    expect(tilt(0, 0)).toBeNull();
+    expect(tilt(0, 1)).toBe('down');
   });
 
   it('notifies status changes detected during polling', () => {

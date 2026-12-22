@@ -1,4 +1,13 @@
-import { test, expect, startRun, observeCanvas, currentFrame, expectMoving, expectStopped } from './helpers.js';
+import {
+  test,
+  expect,
+  startRun,
+  startRunFromMenu,
+  observeCanvas,
+  currentFrame,
+  expectMoving,
+  expectStopped,
+} from './helpers.js';
 
 const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false };
 
@@ -110,7 +119,9 @@ test.describe('Controller support', () => {
     await installMockGamepad(page, { connectAtStart: true });
     await page.goto('/');
     // Wait for the game to initialize and the main menu to become visible.
-    await page.waitForFunction('document.getElementById("main-menu").style.display === "flex"', { timeout: 5000 });
+    await page.waitForFunction('document.getElementById("main-menu").style.display === "flex"', {
+      timeout: 5000,
+    });
     // Give the game a moment to create the player and run loop.
     await page.waitForTimeout(2000);
     await expect(page.locator('#main-start')).toBeFocused();
@@ -119,13 +130,15 @@ test.describe('Controller support', () => {
       await page.evaluate((buttonIndex) => {
         window.__mockPad.buttons[buttonIndex] = { pressed: true, value: 1 };
       }, index);
-      await expect.poll(async () => {
-        const pressed = await page.evaluate(
-          (buttonIndex) => window.__mockPad.buttons[buttonIndex].pressed,
-          index,
-        );
-        return pressed;
-      }).toBe(true);
+      await expect
+        .poll(async () => {
+          const pressed = await page.evaluate(
+            (buttonIndex) => window.__mockPad.buttons[buttonIndex].pressed,
+            index,
+          );
+          return pressed;
+        })
+        .toBe(true);
       await page.waitForTimeout(200);
       await page.evaluate((buttonIndex) => {
         window.__mockPad.buttons[buttonIndex] = { pressed: false, value: 0 };
@@ -199,7 +212,9 @@ test.describe('Controller support', () => {
       });
     });
     await page.goto('/');
-    await page.waitForFunction('document.getElementById("main-menu").style.display === "flex"', { timeout: 5000 });
+    await page.waitForFunction('document.getElementById("main-menu").style.display === "flex"', {
+      timeout: 5000,
+    });
     await page.waitForTimeout(100);
     await expect(page.locator('#main-start')).toBeFocused();
 
@@ -223,18 +238,40 @@ test.describe('Controller support', () => {
     await pressButton(14);
     await expect(page.locator('#main-difficulty')).toHaveValue('normal');
     await pressButton(0);
+    const dialog = page.locator('#run-selector-dialog');
+    await expect(dialog).toHaveAccessibleName('Difficulty');
+    await expect(dialog.getByRole('button', { name: /^Normal/ })).toBeFocused();
+    await expect(dialog.getByRole('button', { name: /^Nightmare/ })).toBeVisible();
+    await pressButton(13);
+    await expect(dialog.getByRole('button', { name: /^Veteran/ })).toBeFocused();
+    await expect(page.locator('#main-difficulty')).toHaveValue('normal');
+    await pressButton(0);
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#main-difficulty')).toBeFocused();
     await expect(page.locator('#main-difficulty')).toHaveValue('veteran');
 
-    // D-pad up moves to Circle / Map; Left wraps to the last enabled circle.
+    // Opening and backing out of the map list leaves the previous map unchanged.
     await pressButton(12);
     await expect(page.locator('#main-biome')).toBeFocused();
+    await pressButton(0);
+    await expect(dialog).toHaveAccessibleName('Circle / Map');
+    await expect(dialog.locator('#run-selector-options button')).toHaveCount(9);
+    await pressButton(13);
+    await pressButton(1);
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#main-biome')).toBeFocused();
+    await expect(page.locator('#main-biome')).toHaveValue('circle-9-treachery');
     await pressButton(14);
     await expect(page.locator('#main-biome')).toHaveValue('circle-1-limbo');
 
-    // D-pad up moves to Character; A cycles to the next unlocked character.
     await pressButton(12);
     await expect(page.locator('#main-character')).toBeFocused();
     await pressButton(0);
+    await expect(dialog).toHaveAccessibleName('Character');
+    await pressButton(13);
+    await expect(dialog.getByRole('button', { name: /^Warden/ })).toBeFocused();
+    await pressButton(0);
+    await expect(dialog).toBeHidden();
     await expect(page.locator('#main-character')).toHaveValue('warden');
 
     // Starting the run uses the controller-selected values.
@@ -249,6 +286,99 @@ test.describe('Controller support', () => {
     await expect(hud).toContainText('Character: Warden');
     await expect(hud).toContainText('World: Limbo');
     await expect(hud).toContainText('Difficulty: Veteran');
+  });
+
+  test('left stick changes unlocked selectors and explains when the options are locked', async ({
+    page,
+  }) => {
+    await installMockGamepad(page, { connectAtStart: true });
+    await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
+
+    const tilt = async (x, y, holdMs = 50) => {
+      await page.evaluate(
+        ([x, y]) => {
+          window.__mockPad.axes = [x, y, 0, 0];
+        },
+        [x, y],
+      );
+      await page.clock.runFor(holdMs);
+      await page.evaluate(() => {
+        window.__mockPad.axes = [0, 0, 0, 0];
+      });
+      await page.clock.runFor(50);
+    };
+    const pressButton = async (index) => {
+      const setPressed = (pressed) =>
+        page.evaluate(
+          ([buttonIndex, isPressed]) => {
+            window.__mockPad.buttons[buttonIndex] = {
+              pressed: isPressed,
+              value: Number(isPressed),
+            };
+          },
+          [index, pressed],
+        );
+      await setPressed(true);
+      await page.clock.runFor(50);
+      await setPressed(false);
+      await page.clock.runFor(50);
+    };
+    const difficulty = page.locator('#main-difficulty');
+    const biome = page.locator('#main-biome');
+    const character = page.locator('#main-character');
+
+    await page.goto('/');
+    await page.clock.runFor(5000);
+    await expect(page.locator('#main-start')).toBeFocused();
+    await tilt(0, -1);
+    await expect(difficulty).toBeFocused();
+    await tilt(1, 0);
+    await expect(difficulty).toHaveValue('normal');
+    await expect(page.locator('#selector-status')).toContainText('Permanent Progression');
+
+    await tilt(0, -1);
+    await expect(biome).toBeFocused();
+    await pressButton(0);
+    const dialog = page.getByRole('dialog', { name: 'Circle / Map' });
+    const lockedMap = dialog.getByRole('button', { name: /Fraud.*100 gold/ });
+    await expect(lockedMap).toBeVisible();
+    await expect(lockedMap).toBeDisabled();
+    await tilt(0, 1);
+    await expect(lockedMap).toBeFocused();
+    await pressButton(0);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('status')).toContainText('Permanent Progression');
+    await expect(biome).toHaveValue('circle-9-treachery');
+    await pressButton(1);
+    await expect(dialog).toBeHidden();
+    await expect(biome).toBeFocused();
+
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'symbolstorm:meta',
+        JSON.stringify({
+          unlockedCharacters: ['wanderer', 'medic'],
+          unlockedBiomes: ['circle-9-treachery', 'circle-1-limbo'],
+          unlockedDifficulties: ['normal', 'veteran', 'nightmare'],
+        }),
+      );
+    });
+    await page.reload();
+    await page.clock.runFor(5000);
+    await expect(page.locator('#main-start')).toBeFocused();
+    await tilt(0, -1);
+    await expect(difficulty).toBeFocused();
+    await tilt(1, 0, 500);
+    await expect(difficulty).toHaveValue('veteran');
+    await tilt(0, -1);
+    await expect(biome).toBeFocused();
+    await tilt(1, 0);
+    await expect(biome).toHaveValue('circle-1-limbo');
+    await tilt(0, -1);
+    await expect(character).toBeFocused();
+    await tilt(1, 0);
+    await expect(character).toHaveValue('medic');
   });
 
   test('remaps keyboard and controller bindings, persists them, and uses them in-game', async ({
@@ -314,7 +444,7 @@ test.describe('Controller support', () => {
     await page.locator('#keybindings-close').click();
     await expect(modal).toBeHidden();
 
-    await startRun(page, { strongest: true });
+    await startRunFromMenu(page, { strongest: true });
     await expect(page.locator('#hud')).toContainText('Energy: 50/100');
     await page.keyboard.press('r');
     await expect(page.locator('#hud')).toContainText('Energy: 30/100');

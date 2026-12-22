@@ -1,5 +1,16 @@
 import { expect, test } from './helpers.js';
 
+test('serves the Symbolstorm page icon referenced by the browser tab', async ({ page }) => {
+  await page.goto('/');
+  const icon = page.locator('head link[rel="icon"]');
+  await expect(icon).toHaveAttribute('type', 'image/svg+xml');
+  const iconUrl = await icon.evaluate((link) => link.href);
+  const response = await page.request.get(iconUrl);
+  expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toContain('image/svg+xml');
+  expect(await response.text()).toContain('<svg');
+});
+
 test('shows the main menu in one column only after the five-second intro', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
@@ -8,10 +19,14 @@ test('shows the main menu in one column only after the five-second intro', async
 
   const intro = page.locator('#loading-overlay');
   const menu = page.locator('#main-menu');
+  const hud = page.locator('#hud');
   await expect(intro).toBeVisible();
+  await expect(intro.locator('canvas')).toHaveCSS('animation-name', 'none');
+  await expect(hud).toBeHidden();
   await expect(menu).toBeHidden();
   await page.clock.runFor(4999);
   await expect(intro).toBeVisible();
+  await expect(hud).toBeHidden();
   await expect(menu).toBeHidden();
 
   await page.clock.runFor(1);
@@ -29,4 +44,24 @@ test('shows the main menu in one column only after the five-second intro', async
     expect(current.width).toBeCloseTo(previous.width);
     expect(current.y).toBeGreaterThan(previous.y + previous.height);
   }
+
+  await expect(hud).toBeHidden();
+  await menu.getByRole('button', { name: 'Start New Game' }).click();
+  await expect(hud).toBeHidden();
+  await page.locator('#weapon-options .weapon-option').first().click();
+  await page.clock.runFor(50);
+  await expect(hud).toBeVisible();
+});
+
+test('rotates the glyphs without fading the intro background', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+
+  const intro = page.locator('#loading-overlay');
+  const canvas = intro.locator('canvas');
+  await expect(intro).toHaveCSS('opacity', '1');
+  await expect(canvas).toHaveCSS('animation-name', 'loadingRotate');
+  const initialTransform = await canvas.evaluate((element) => getComputedStyle(element).transform);
+  await expect(canvas).not.toHaveCSS('transform', initialTransform);
+  await expect(page.locator('#hud')).toBeHidden();
 });

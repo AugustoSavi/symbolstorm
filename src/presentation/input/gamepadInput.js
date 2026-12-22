@@ -9,6 +9,25 @@ import { CONTROL_ACTIONS, getActionForGamepadButton } from './controlBindings.js
 
 export const GAMEPAD_AXIS_DEADZONE = 0.25;
 export const GAMEPAD_TRIGGER_THRESHOLD = 0.5;
+const MENU_STICK_PRESS_THRESHOLD = 0.55;
+const MENU_STICK_RELEASE_THRESHOLD = 0.3;
+
+/**
+ * Reads one cardinal direction from the first sufficiently tilted left stick.
+ * @param {Array<Gamepad>} gamepads
+ * @param {number} threshold
+ * @returns {'up'|'down'|'left'|'right'|null}
+ */
+function readStickDirection(gamepads, threshold) {
+  for (const pad of gamepads) {
+    const [x, y] = Array.isArray(pad.axes) ? pad.axes : [];
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    if (Math.max(Math.abs(x), Math.abs(y)) < threshold) continue;
+    if (Math.abs(x) > Math.abs(y)) return x > 0 ? 'right' : 'left';
+    return y > 0 ? 'down' : 'up';
+  }
+  return null;
+}
 
 function defaultGetGamepads() {
   if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') {
@@ -159,6 +178,7 @@ export class GamepadInput {
     this.target = target;
     this.previousActions = new Set();
     this.previousButtons = new Set();
+    this.stickHeld = false;
     this.connectedGamepads = [];
     this.statusSignature = null;
     this.started = false;
@@ -215,7 +235,7 @@ export class GamepadInput {
   /**
    * Polls one frame of input.
    * @param {Object} bindings Current control bindings
-   * @returns {{gamepads: Array<Gamepad>, movement: {x: number, y: number}, pressedActions: Set<string>, justPressedActions: Array<string>, justPressedButtons: Array<number>}}
+   * @returns {{gamepads: Array<Gamepad>, movement: {x: number, y: number}, pressedActions: Set<string>, justPressedActions: Array<string>, justPressedButtons: Array<number>, justPressedStickDirection: 'up'|'down'|'left'|'right'|null}}
    */
   poll(bindings) {
     const gamepads = this.syncConnected(getConnectedGamepads(this.getGamepads));
@@ -235,12 +255,21 @@ export class GamepadInput {
     // Keep arrays sorted for deterministic consumers/tests.
     justPressedButtons.sort((a, b) => a - b);
 
+    // A held stick should not scroll through every option at the frame rate.
+    const stickDirection = readStickDirection(
+      gamepads,
+      this.stickHeld ? MENU_STICK_RELEASE_THRESHOLD : MENU_STICK_PRESS_THRESHOLD,
+    );
+    const justPressedStickDirection = this.stickHeld ? null : stickDirection;
+    this.stickHeld = stickDirection !== null;
+
     return {
       gamepads,
       movement: state.movement,
       pressedActions: state.pressedActions,
       justPressedActions,
       justPressedButtons,
+      justPressedStickDirection,
     };
   }
 }

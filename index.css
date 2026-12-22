@@ -70,6 +70,10 @@ h1 {
   pointer-events: none;
 }
 
+.hud[hidden] {
+  display: none;
+}
+
 .health-bar {
   display: inline-block;
   width: 80px;
@@ -370,6 +374,30 @@ kbd {
 #main-menu {
   z-index: 900;
 }
+#loading-overlay {
+  background: var(--bg-primary);
+  z-index: 1001;
+  animation: none;
+}
+
+#loading-canvas {
+  display: block;
+  max-width: 100%;
+  animation: loadingRotate 2s linear infinite;
+}
+
+@keyframes loadingRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #loading-canvas {
+    animation: none;
+  }
+}
+
 #weapon-selection-modal,
 #passive-selection-modal,
 #level-up-modal {
@@ -755,6 +783,48 @@ kbd {
   font-size: 10px;
   color: #bbbbbb;
   margin: 8px 0 0;
+}
+
+#run-selector-dialog {
+  margin: auto;
+  width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+}
+
+#run-selector-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.85);
+}
+
+.run-selector-option {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.run-selector-option span {
+  color: #bbbbbb;
+  font-size: 12px;
+}
+
+.run-selector-option[aria-current='true'] {
+  background: var(--bg-secondary);
+  border-left-color: var(--accent-green);
+}
+
+.run-selector-option[aria-disabled='true'] {
+  color: #bbbbbb;
+  cursor: not-allowed;
+}
+
+#run-selector-status:empty {
+  display: none;
+}
+
+#selector-status:not(:empty) {
+  margin: 6px 0;
+  color: var(--accent-yellow);
+  font-size: 12px;
 }
 
 .controller-status {

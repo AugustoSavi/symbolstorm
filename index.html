@@ -4,12 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Symbolstorm</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/index.css" />
   </head>
   <body>
     <div id="app">
       <canvas id="game-canvas" tabindex="0"></canvas>
-      <div id="hud" class="hud" aria-live="polite">
+      <div id="hud" class="hud" aria-live="polite" hidden>
         <div id="hud-text" class="hud-text"></div>
         <div id="hud-bars" class="hud-bars" aria-hidden="true">
           <div class="hud-bar-row">
@@ -60,6 +61,11 @@
       <div id="menus" class="menus"></div>
     </div>
 
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="modal-overlay" role="status" aria-label="Loading Symbolstorm">
+      <canvas id="loading-canvas" width="200" height="200" aria-hidden="true"></canvas>
+    </div>
+
     <!-- Main Menu -->
     <div id="main-menu" class="modal-overlay" style="display: none">
       <div class="modal-content">
@@ -80,11 +86,13 @@
           </label>
         </div>
         <p class="controller-hint">
-          Controller: D-pad navigates · Left/Right or A changes a selector · A confirms · B goes
-          back
+          Controller: D-pad or left stick up/down moves focus · A opens the focused selector or
+          confirms a choice · Left/right quick-switches · B goes back
         </p>
+        <div id="selector-status" role="status"></div>
         <p id="controller-status" class="controller-status" role="status" aria-live="polite">
-          No controller detected. Connect via USB or Bluetooth, then press a button on the controller.
+          No controller detected. Connect via USB or Bluetooth, then press a button on the
+          controller.
         </p>
         <div class="main-menu-actions">
           <button id="main-start" class="main-menu-btn">Start New Game</button>
@@ -96,6 +104,14 @@
         </div>
       </div>
     </div>
+
+    <dialog id="run-selector-dialog" class="modal-content" aria-labelledby="run-selector-title">
+      <h2 id="run-selector-title"></h2>
+      <p>Up/down to browse · A to select · B to go back</p>
+      <div id="run-selector-options" class="weapon-options"></div>
+      <p id="run-selector-status" role="status"></p>
+      <button type="button" class="modal-close">Back</button>
+    </dialog>
 
     <!-- Controls & Buttons help modal -->
     <div id="controls-modal" class="modal-overlay" style="display: none">
@@ -361,9 +377,7 @@
         </p>
         <div id="keybindings-list" class="keybindings-list"></div>
         <div class="keybindings-actions">
-          <button id="keybindings-reset" class="main-menu-btn" type="button">
-            Reset Defaults
-          </button>
+          <button id="keybindings-reset" class="main-menu-btn" type="button">Reset Defaults</button>
           <button id="keybindings-close" class="modal-close" type="button">Close</button>
         </div>
       </div>

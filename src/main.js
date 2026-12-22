@@ -1,13 +1,13 @@
 import { RandomProviderImpl } from './infrastructure/random/RandomProvider.js';
 import { GameEngine, FIXED_TIMESTEP_SECONDS } from './application/game/Game.js';
 import { Renderer } from './application/renderer.js';
-import { xpForLevel, MAX_PASSIVES } from './domain/progression/Progression.js';
-import { ARCHETYPE_BASE_STATS } from './domain/character/Character.js';
-import { CHARACTER_CATALOG } from './domain/character/CharacterCatalog.js';
-import { BIOMES } from './domain/world/World.js';
-import { META_CATALOG } from './domain/progression/MetaProgression.js';
-import { WEAPON_BASE_DEFS } from './domain/weapon/Weapon.js';
+import {
+  findWeaponDefinition,
+  gameCatalogs,
+  getNextLevelXp,
+} from './application/game/GameQueries.js';
 import { TouchGesture } from './presentation/input/touchGesture.js';
+import { openRunSelectorDialog } from './presentation/input/runSelectorDialog.js';
 import {
   DEFAULT_CONTROL_BINDINGS,
   CONTROL_ACTIONS,
@@ -28,7 +28,6 @@ import { MetaProgressionService } from './application/progression/MetaProgressio
 import { SettingsStorage } from './infrastructure/persistence/SettingsStorage.js';
 import { ControlsStorage } from './infrastructure/persistence/ControlsStorage.js';
 import { AudioAdapter } from './infrastructure/audio/AudioAdapter.js';
-import difficulties from '../config/difficulties.json';
 
 // ---------------------------------------------------------------------------
 // Bootstrapping
@@ -96,6 +95,8 @@ const mainMetaBtn = document.getElementById('main-meta');
 const mainCharacterSelect = document.getElementById('main-character');
 const mainBiomeSelect = document.getElementById('main-biome');
 const mainDifficultySelect = document.getElementById('main-difficulty');
+const selectorStatus = document.getElementById('selector-status');
+const runSelectorDialog = document.getElementById('run-selector-dialog');
 
 const weaponModal = document.getElementById('weapon-selection-modal');
 const optionsContainer = document.getElementById('weapon-options');
@@ -213,7 +214,7 @@ function refreshMenuOptions() {
   const unlockedCharacters = new Set(meta.unlockedCharacters);
   setSelectOptions(
     mainCharacterSelect,
-    CHARACTER_CATALOG.map((character) => ({
+    gameCatalogs.characters.map((character) => ({
       value: character.id,
       label: `${character.name} (${character.symbol})${unlockedCharacters.has(character.id) ? '' : ' — locked'}`,
       description: character.description,
@@ -223,9 +224,9 @@ function refreshMenuOptions() {
   const unlockedBiomes = new Set(meta.unlockedBiomes);
   setSelectOptions(
     mainBiomeSelect,
-    BIOMES.map((biome) => {
+    gameCatalogs.biomes.map((biome) => {
       const unlocked = unlockedBiomes.has(biome.id);
-      const unlock = META_CATALOG.find(
+      const unlock = gameCatalogs.unlocks.find(
         (item) => item.type === 'map' && item.unlock?.biomes?.includes(biome.id),
       );
       const costLabel = unlock ? ` — ${unlock.cost.gold} gold` : ' — locked';
@@ -240,7 +241,7 @@ function refreshMenuOptions() {
   const unlockedDifficulties = new Set(meta.unlockedDifficulties);
   setSelectOptions(
     mainDifficultySelect,
-    Object.entries(difficulties).map(([id, def]) => ({
+    Object.entries(gameCatalogs.difficulties).map(([id, def]) => ({
       value: id,
       label: `${def.name}${unlockedDifficulties.has(id) ? '' : ' — locked'}`,
       description: def.description,
@@ -253,6 +254,7 @@ function updateRunUiVisibility() {
   const activeRun = Boolean(
     game.running && game.player?.isAlive() && !game.gameOver && game.weapons.length > 0,
   );
+  hud.hidden = mainMenu.style.display === 'flex' || game.weapons.length === 0;
   pauseButton.style.display = activeRun ? 'block' : 'none';
   if (touchActions) {
     const showTouch = activeRun && isTouchDevice;
@@ -287,6 +289,7 @@ function showMainMenu() {
   resetInput();
   closeAllTransientModals();
   mainMenu.style.display = 'flex';
+  selectorStatus.textContent = '';
   refreshMenuOptions();
   updateRunUiVisibility();
   mainStartBtn.focus({ preventScroll: true });
@@ -294,6 +297,44 @@ function showMainMenu() {
 
 function hideMainMenu() {
   mainMenu.style.display = 'none';
+}
+
+const INTRO_DURATION_MS = 5000;
+
+/** Draw the intro and reveal the menu independently of CSS motion settings. */
+function startLoadingSequence() {
+  const overlay = document.getElementById('loading-overlay');
+  const canvas = document.getElementById('loading-canvas');
+
+  setTimeout(() => {
+    overlay?.remove();
+    showMainMenu();
+  }, INTRO_DURATION_MS);
+
+  const ctx = canvas?.getContext('2d');
+  if (ctx) drawLoadingGlyphs(ctx);
+}
+
+/**
+ * Draw a ring of colored ASCII glyphs on the loading canvas.
+ */
+function drawLoadingGlyphs(ctx) {
+  const glyphs = ['@', '#', '%', '&', '*', '+', '$', '~'];
+  const colors = ['#4caf50', '#2196f3', '#9c27b0', '#ff9800', '#f44336', '#e8e8e8'];
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  const cx = ctx.canvas.width / 2;
+  const cy = ctx.canvas.height / 2;
+  const radius = 60;
+  glyphs.forEach((glyph, i) => {
+    const angle = (i / glyphs.length) * Math.PI * 2;
+    const x = cx + Math.cos(angle) * radius;
+    const y = cy + Math.sin(angle) * radius;
+    ctx.fillStyle = colors[i % colors.length];
+    ctx.font = '32px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(glyph, x, y);
+  });
 }
 
 function startNewGame() {
@@ -341,7 +382,7 @@ function showEnemyStats() {
           </tr>
         </thead>
         <tbody>
-          ${Object.entries(ARCHETYPE_BASE_STATS)
+          ${Object.entries(gameCatalogs.enemyStats)
             .map(
               ([key, stats]) => `
             <tr style="border-bottom: 1px solid #333;">
@@ -605,7 +646,7 @@ function formatCost(cost) {
 }
 
 function getBiomeName(id) {
-  return BIOMES.find((biome) => biome.id === id)?.name ?? 'Treachery (Cocytus)';
+  return gameCatalogs.biomes.find((biome) => biome.id === id)?.name ?? 'Treachery (Cocytus)';
 }
 
 function renderMetaModal() {
@@ -618,7 +659,7 @@ function renderMetaModal() {
     <span class="meta-currency">Runs: <strong>${meta.runs ?? 0}</strong> | Wins: <strong>${meta.wins ?? 0}</strong></span>
   `;
   metaList.innerHTML = '';
-  for (const item of META_CATALOG) {
+  for (const item of gameCatalogs.unlocks) {
     const unlocked = meta.unlocks.includes(item.id);
     const affordable = Object.entries(item.cost).every(
       ([currency, amount]) => (meta[currency] ?? 0) >= amount,
@@ -766,7 +807,7 @@ function showPassiveSelectionModal(options) {
   passiveOptions.innerHTML = '';
   const title = passiveModal.querySelector('h2');
   if (title)
-    title.textContent = `Choose a passive ability (${game.passives.length}/${MAX_PASSIVES})`;
+    title.textContent = `Choose a passive ability (${game.passives.length}/${gameCatalogs.maxPassives})`;
   for (const opt of options) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -864,14 +905,14 @@ function renderFusionOptions() {
     btn.dataset.fusionKey = fusion.key;
     const symbol = document.createElement('span');
     symbol.className = 'weapon-option-symbol';
-    const resultDef = WEAPON_BASE_DEFS.find((def) => def.id === fusion.result);
+    const resultDef = findWeaponDefinition(fusion.result);
     symbol.textContent = resultDef?.symbol ?? '&';
     const info = document.createElement('div');
     info.className = 'weapon-option-info';
     const name = document.createElement('div');
     name.className = 'weapon-option-name';
     name.textContent = `${fusion.components
-      .map((id) => WEAPON_BASE_DEFS.find((def) => def.id === id)?.name ?? id)
+      .map((id) => findWeaponDefinition(id)?.name ?? id)
       .join(' + ')} → ${fusion.resultName}`;
     const desc = document.createElement('div');
     desc.className = 'weapon-option-desc';
@@ -1091,7 +1132,7 @@ function updateHud(snapshot, fps) {
   const passives = snapshot.passives ?? [];
   const passiveSummary = passives.length > 0 ? passives.map((p) => p.name).join(', ') : 'none';
   const resources = snapshot.resources ?? {};
-  const text = `Symbolstorm — Level ${game.progression.level.toString().padStart(2, '0')}  |  HP: ${snapshot.player?.hp || 0}  |  XP: ${game.progression.xp}/${xpForLevel(game.progression.level + 1)}  |  Kills: ${snapshot.kills}  |  Time: ${formatTime(snapshot.time)}  |  Phase: ${snapshot.phase?.name ?? 'Survival'}  |  Character: ${snapshot.character?.name ?? 'Wanderer'}  |  World: ${snapshot.biome?.name ?? 'Treachery (Cocytus)'}  |  Difficulty: ${snapshot.difficulty?.name ?? 'Normal'}  |  Weight: ${snapshot.player?.weight ?? 0}  |  Energy: ${Math.round(snapshot.energy ?? 0)}/${snapshot.maxEnergy ?? 0}  |  Weapon: ${snapshot.player?.weaponName || 'none'}  |  FPS: ${fps}  |  Dmg: ${derived?.damage ?? 0}  |  CD: ${currentCooldown.toFixed(2)}s  |  Speed: ${derived?.speed ?? 0}  |  Weapons: ${weaponSummary}  |  Passives: ${passiveSummary}  |  Upgrades: ${upgrades.length > 0 ? upgrades.join(', ') : 'none'}  |  Resources: Gold ${resources.gold ?? 0}, Fragments ${resources.fragments ?? 0}, Cores ${resources.cores ?? 0}, Essence ${resources.essence ?? 0}`;
+  const text = `Symbolstorm — Level ${game.progression.level.toString().padStart(2, '0')}  |  HP: ${snapshot.player?.hp || 0}  |  XP: ${game.progression.xp}/${getNextLevelXp(game.progression.level)}  |  Kills: ${snapshot.kills}  |  Time: ${formatTime(snapshot.time)}  |  Phase: ${snapshot.phase?.name ?? 'Survival'}  |  Character: ${snapshot.character?.name ?? 'Wanderer'}  |  World: ${snapshot.biome?.name ?? 'Treachery (Cocytus)'}  |  Difficulty: ${snapshot.difficulty?.name ?? 'Normal'}  |  Weight: ${snapshot.player?.weight ?? 0}  |  Energy: ${Math.round(snapshot.energy ?? 0)}/${snapshot.maxEnergy ?? 0}  |  Weapon: ${snapshot.player?.weaponName || 'none'}  |  FPS: ${fps}  |  Dmg: ${derived?.damage ?? 0}  |  CD: ${currentCooldown.toFixed(2)}s  |  Speed: ${derived?.speed ?? 0}  |  Weapons: ${weaponSummary}  |  Passives: ${passiveSummary}  |  Upgrades: ${upgrades.length > 0 ? upgrades.join(', ') : 'none'}  |  Resources: Gold ${resources.gold ?? 0}, Fragments ${resources.fragments ?? 0}, Cores ${resources.cores ?? 0}, Essence ${resources.essence ?? 0}`;
 
   if (hudText) hudText.textContent = text;
   else hud.textContent = text;
@@ -1099,7 +1140,7 @@ function updateHud(snapshot, fps) {
   const hp = snapshot.player?.hp ?? 0;
   const maxHp = snapshot.player?.maxHp ?? 0;
   setBarWidth(hudHpFill, maxHp > 0 ? hp / maxHp : 0);
-  setBarWidth(hudXpFill, game.progression.xp / Math.max(1, xpForLevel(game.progression.level + 1)));
+  setBarWidth(hudXpFill, game.progression.xp / Math.max(1, getNextLevelXp(game.progression.level)));
   setBarWidth(hudEnergyFill, snapshot.maxEnergy > 0 ? snapshot.energy / snapshot.maxEnergy : 0);
 }
 
@@ -1371,6 +1412,7 @@ document.addEventListener('keyup', (e) => {
 });
 
 function getVisibleGamepadOverlay() {
+  if (runSelectorDialog.open) return runSelectorDialog;
   const candidates = [
     document.getElementById('level-up-modal'),
     document.getElementById('enemy-stats-modal'),
@@ -1396,7 +1438,11 @@ function getOverlayFocusables(overlay) {
 
 function cycleSelectValue(select, direction) {
   const enabled = Array.from(select.options).filter((option) => !option.disabled);
-  if (enabled.length === 0) return false;
+  selectorStatus.textContent =
+    enabled.length < 2
+      ? 'No other option unlocked here. Unlock more in Permanent Progression.'
+      : '';
+  if (enabled.length < 2) return;
   const currentIndex = enabled.findIndex((option) => option.value === select.value);
   const startIndex = currentIndex < 0 ? (direction > 0 ? -1 : 0) : currentIndex;
   const nextOption = enabled[(startIndex + direction + enabled.length) % enabled.length];
@@ -1404,7 +1450,6 @@ function cycleSelectValue(select, direction) {
     select.value = nextOption.value;
     select.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  return true;
 }
 
 function adjustRangeValue(range, direction) {
@@ -1422,12 +1467,14 @@ function adjustRangeValue(range, direction) {
   return true;
 }
 
+const MENU_DPAD_DIRECTIONS = ['up', 'down', 'left', 'right'];
+
 function handleGamepadUiNavigation(state) {
   if (captureBinding) return false;
+  const { justPressedButtons, justPressedStickDirection } = state;
+  if (justPressedButtons.length === 0 && !justPressedStickDirection) return false;
   const overlay = getVisibleGamepadOverlay();
   if (!overlay) return false;
-  const pressed = state.justPressedButtons;
-  if (pressed.length === 0) return false;
   const focusables = getOverlayFocusables(overlay);
   if (focusables.length === 0) return false;
 
@@ -1441,29 +1488,31 @@ function handleGamepadUiNavigation(state) {
     focusables[nextIndex].focus();
   };
 
-  for (const button of pressed) {
+  const navigate = (direction) => {
     const active = document.activeElement;
-    const isSelect = active?.tagName === 'SELECT';
-    const isRange = active?.matches?.('input[type="range"]');
-    if (button === 12 || button === 13) {
-      moveFocus(button === 12 ? -1 : 1);
-      return true;
+    const step = direction === 'right' || direction === 'down' ? 1 : -1;
+    if (direction === 'up' || direction === 'down' || !focusables.includes(active)) {
+      moveFocus(step);
+    } else if (active.tagName === 'SELECT') {
+      cycleSelectValue(active, step);
+    } else if (active.matches('input[type="range"]')) {
+      adjustRangeValue(active, step);
+    } else {
+      moveFocus(step);
     }
-    if (button === 14 || button === 15) {
-      const direction = button === 15 ? 1 : -1;
-      if (isSelect) {
-        cycleSelectValue(active, direction);
-      } else if (isRange) {
-        adjustRangeValue(active, direction);
-      } else {
-        moveFocus(direction);
-      }
+  };
+
+  for (const button of justPressedButtons) {
+    const direction = MENU_DPAD_DIRECTIONS[button - 12];
+    if (direction) {
+      navigate(direction);
       return true;
     }
     if (button === 0) {
+      const active = document.activeElement;
       if (focusables.includes(active)) {
-        if (isSelect) {
-          cycleSelectValue(active, 1);
+        if (active.tagName === 'SELECT') {
+          openRunSelectorDialog(runSelectorDialog, active);
         } else {
           active.click();
         }
@@ -1473,6 +1522,10 @@ function handleGamepadUiNavigation(state) {
       return true;
     }
     if (button === 1) {
+      if (runSelectorDialog.open) {
+        runSelectorDialog.close();
+        return true;
+      }
       document.dispatchEvent(
         new KeyboardEvent('keydown', {
           key: 'Escape',
@@ -1483,6 +1536,10 @@ function handleGamepadUiNavigation(state) {
       );
       return true;
     }
+  }
+  if (justPressedStickDirection) {
+    navigate(justPressedStickDirection);
+    return true;
   }
   return false;
 }
@@ -1645,7 +1702,7 @@ for (const [modal, close] of [
   });
 }
 
-// Initialize: show main menu and sync settings UI.
+// Initialize: start loading sequence and sync settings UI.
 syncSettingsControls();
-showMainMenu();
+startLoadingSequence();
 requestAnimationFrame(gamepadLoop);

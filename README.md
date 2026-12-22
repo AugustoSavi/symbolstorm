@@ -149,8 +149,11 @@ before merging. Playwright's Chromium browser must be installed
   default binding. Click a binding to capture a new key or controller button
   (conflicts swap automatically), reset to defaults at any time, and use the
   auto-detected controller status shown in the menu. Gamepads also navigate
-  menus with D-pad/left stick, left/right (or A on a selector) changes dropdown
-  values, A confirms, and B goes back.
+  menus with D-pad or left stick. Up/down moves focus. Press A on **Character**,
+  **Circle / Map**, or **Difficulty** to open a list of choices, including locked
+  options and map prices. Use A to confirm an unlocked option or B to go back
+  without changing it. Left/right on the main menu still quick-switches between
+  unlocked choices.
 - Keyboard controls: `WASD` move, `Shift` dash (brief immunity, 3s cooldown),
   `Space` special ability (20 energy, 8s cooldown, damages nearby enemies),
   `E` interact (paired portals, crystal harvesting for energy, nearby pickups),
@@ -231,6 +234,11 @@ before merging. Playwright's Chromium browser must be installed
 
 ## Tests
 
+- `tests/architecture/dependencies.test.js` checks allowed runtime dependencies
+  and detects module cycles without adding a dependency. It scans relative ES
+  module imports, re-exports, and literal dynamic imports under `src/`, with an
+  exception for local JSON in `config/`. It does not check JSDoc type references,
+  computed imports, or browser API use.
 - `npm test` runs Vitest unit and integration suites, including baseline
   determinism, combat, progression, enemy behaviors, timeline/boss/events,
   abilities/pickups/terrain, weapons/fusions, adapters, meta progression,
