@@ -1,0 +1,59 @@
+{
+  "archetypes": {
+    "swarm": {
+      "hp": 10,
+      "maxHp": 10,
+      "baseSpeed": 4,
+      "baseDamage": 3,
+      "spawnRate": 0.2
+    },
+    "runner": {
+      "hp": 20,
+      "maxHp": 20,
+      "baseSpeed": 6,
+      "baseDamage": 5,
+      "spawnRate": 0.2
+    },
+    "tank": {
+      "hp": 100,
+      "maxHp": 100,
+      "baseSpeed": 2,
+      "baseDamage": 15,
+      "spawnRate": 0.2
+    },
+    "shooter": {
+      "hp": 30,
+      "maxHp": 30,
+      "baseSpeed": 3,
+      "baseDamage": 10,
+      "spawnRate": 0.4
+    },
+    "corruptor": {
+      "hp": 40,
+      "maxHp": 40,
+      "baseSpeed": 3,
+      "baseDamage": 8,
+      "spawnRate": 0.5
+    },
+    "elite": {
+      "hp": 150,
+      "maxHp": 150,
+      "baseSpeed": 3,
+      "baseDamage": 25,
+      "spawnRate": 0.2
+    },
+    "boss": {
+      "hp": 500,
+      "maxHp": 500,
+      "baseSpeed": 2,
+      "baseDamage": 40,
+      "spawnRate": 0.1
+    }
+  },
+  "player": {
+    "hp": 100,
+    "maxHp": 100,
+    "baseSpeed": 5,
+    "baseDamage": 10
+  }
+}

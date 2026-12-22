@@ -1,0 +1,23 @@
+{
+  "normal": {
+    "name": "Normal",
+    "description": "Standard enemy health and damage.",
+    "enemyHpMultiplier": 1,
+    "enemyDamageMultiplier": 1,
+    "xpMultiplier": 1
+  },
+  "veteran": {
+    "name": "Veteran",
+    "description": "+15% enemy health, +10% enemy damage.",
+    "enemyHpMultiplier": 1.15,
+    "enemyDamageMultiplier": 1.1,
+    "xpMultiplier": 1.1
+  },
+  "nightmare": {
+    "name": "Nightmare",
+    "description": "+35% enemy health, +25% enemy damage, +25% XP.",
+    "enemyHpMultiplier": 1.35,
+    "enemyDamageMultiplier": 1.25,
+    "xpMultiplier": 1.25
+  }
+}

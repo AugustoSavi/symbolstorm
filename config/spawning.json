@@ -1,0 +1,9 @@
+{
+  "initialPopulation": 5,
+  "populationGrowthPerSecond": 0.1625,
+  "spawnsPerSecond": 5,
+  "maxSpawnBurst": 5,
+  "placementAttempts": 24,
+  "minDistance": 12,
+  "maxDistance": 40
+}

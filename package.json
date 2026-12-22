@@ -1,0 +1,34 @@
+{
+  "name": "symbolstorm",
+  "version": "0.1.0",
+  "description": "Browser-based isometric action roguelite with colored ASCII and Unicode glyphs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "format": "prettier --write \"src/**/*.js\" \"*.{js,json,md}\"",
+    "format:check": "prettier --check \"src/**/*.js\" \"*.{js,json,md}\"",
+    "ci": "npm run lint && npm run test && npm run build"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "vitest": "^2.1.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.3.0",
+    "eslint-plugin-prettier": "^5.1.0",
+    "eslint-config-prettier": "^9.1.0",
+    "globals": "^15.9.0",
+    "playwright": "^1.48.0",
+    "@playwright/test": "^1.48.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

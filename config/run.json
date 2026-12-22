@@ -1,0 +1,25 @@
+{
+  "runDurationSeconds": 1200,
+  "phases": [
+    { "id": "survival", "name": "Survival", "startSeconds": 0 },
+    { "id": "growth", "name": "Growth", "startSeconds": 240 },
+    { "id": "pressure", "name": "Pressure", "startSeconds": 480 },
+    { "id": "chaos", "name": "Chaos", "startSeconds": 720 },
+    { "id": "boss", "name": "Boss", "startSeconds": 960 }
+  ],
+  "bossSpawnAtSeconds": 960,
+  "eventStartSeconds": 720,
+  "eventIntervalSeconds": 30,
+  "dash": { "cooldownSeconds": 3, "durationSeconds": 0.18, "speedMultiplier": 3.5 },
+  "special": { "cooldownSeconds": 8, "energyCost": 20, "damage": 40, "radius": 5 },
+  "interactRadius": 2.5,
+  "pickup": { "magnetRadius": 5, "collectRadius": 2.5, "pullRadius": 9, "magnetWeaponRadius": 30 },
+  "lavaDamagePerSecond": 4,
+  "lavaTickSeconds": 0.5,
+  "waterSpeedMultiplier": 0.6,
+  "portalCooldownSeconds": 2,
+  "glyphAbsorb": { "maxWeight": 40, "increment": 1 },
+  "startingEnergy": 50,
+  "maxEnergy": 100,
+  "crystalEnergy": 25
+}

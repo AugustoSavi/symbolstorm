@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Symbolstorm</title>
+    <link rel="stylesheet" href="/index.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" tabindex="0"></canvas>
+      <div id="hud" class="hud" aria-live="polite">
+        <div id="hud-text" class="hud-text"></div>
+        <div id="hud-bars" class="hud-bars" aria-hidden="true">
+          <div class="hud-bar-row">
+            <span class="hud-bar-label">HP</span>
+            <div class="hud-bar-track">
+              <div id="hud-hp-fill" class="hud-bar-fill hp-fill"></div>
+            </div>
+          </div>
+          <div class="hud-bar-row">
+            <span class="hud-bar-label">XP</span>
+            <div class="hud-bar-track">
+              <div id="hud-xp-fill" class="hud-bar-fill xp-fill"></div>
+            </div>
+          </div>
+          <div class="hud-bar-row">
+            <span class="hud-bar-label">EN</span>
+            <div class="hud-bar-track">
+              <div id="hud-energy-fill" class="hud-bar-fill energy-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button
+        id="pause-button"
+        class="hud-button"
+        type="button"
+        title="Pause (Esc)"
+        style="display: none"
+      >
+        Pause
+      </button>
+      <div id="touch-actions" class="touch-actions" style="display: none">
+        <button id="action-dash" type="button" class="touch-action-btn" title="Dash (Shift)">
+          Dash
+        </button>
+        <button
+          id="action-special"
+          type="button"
+          class="touch-action-btn"
+          title="Special Ability (Space)"
+        >
+          Special
+        </button>
+        <button id="action-interact" type="button" class="touch-action-btn" title="Interact (E)">
+          Interact
+        </button>
+      </div>
+      <div id="menus" class="menus"></div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="modal-overlay" style="display: none">
+      <div class="modal-content">
+        <h2>Symbolstorm</h2>
+        <p>Choose your circle:</p>
+        <div class="menu-selectors">
+          <label class="menu-selector">
+            <span>Character</span>
+            <select id="main-character"></select>
+          </label>
+          <label class="menu-selector">
+            <span>Circle / Map</span>
+            <select id="main-biome"></select>
+          </label>
+          <label class="menu-selector">
+            <span>Difficulty</span>
+            <select id="main-difficulty"></select>
+          </label>
+        </div>
+        <div class="main-menu-actions">
+          <button id="main-start" class="main-menu-btn">Start New Game</button>
+          <button id="main-stats" class="main-menu-btn">View Enemy Stats</button>
+          <button id="main-meta" class="main-menu-btn">Permanent Progression</button>
+          <button id="main-controls" class="main-menu-btn">Controls &amp; Buttons</button>
+          <button id="main-settings" class="main-menu-btn">Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls & Buttons help modal -->
+    <div id="controls-modal" class="modal-overlay" style="display: none">
+      <div
+        class="modal-content controls-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Controls and buttons"
+      >
+        <h2>Controls &amp; Buttons</h2>
+        <p>Every input and button available in Symbolstorm.</p>
+        <h3>Keyboard &amp; Touch Controls</h3>
+        <table class="help-table">
+          <thead>
+            <tr>
+              <th>Input</th>
+              <th>Function</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td>
+              <td>Move the player up / left / down / right.</td>
+            </tr>
+            <tr>
+              <td>Touch drag</td>
+              <td>Drag on the game area to move; release to stop.</td>
+            </tr>
+            <tr>
+              <td><kbd>Shift</kbd> / Dash</td>
+              <td>Dash in the movement direction. Immune to damage while dashing (3s cooldown).</td>
+            </tr>
+            <tr>
+              <td><kbd>Space</kbd> / Special</td>
+              <td>
+                Special ability: damages nearby enemies in a radius. Costs 20 energy (8s cooldown).
+              </td>
+            </tr>
+            <tr>
+              <td><kbd>E</kbd> / Interact</td>
+              <td>Use nearby portals, harvest crystals for energy, or collect nearby pickups.</td>
+            </tr>
+            <tr>
+              <td><kbd>F</kbd></td>
+              <td>Open the Glyph Fusion menu when a fusion recipe is available.</td>
+            </tr>
+            <tr>
+              <td><kbd>Escape</kbd></td>
+              <td>Pause / resume the run or close a dialog.</td>
+            </tr>
+            <tr>
+              <td><kbd>Enter</kbd></td>
+              <td>Restart after Game Over or Victory.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Button Functions</h3>
+        <table class="help-table">
+          <thead>
+            <tr>
+              <th>Button</th>
+              <th>Function</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Start New Game</td>
+              <td>
+                Starts a fresh run using the selected character, circle/map, and difficulty, then
+                opens weapon selection.
+              </td>
+            </tr>
+            <tr>
+              <td>Circle / Map selector</td>
+              <td>
+                Choose one of the nine purchased circles. The deepest circle is free; higher circles
+                are bought with gold in Permanent Progression.
+              </td>
+            </tr>
+            <tr>
+              <td>View Enemy Stats</td>
+              <td>Shows base HP, speed, and damage for every enemy archetype.</td>
+            </tr>
+            <tr>
+              <td>Permanent Progression</td>
+              <td>
+                Spend gold on circle maps and spend Glyph Fragments, Data Cores, and Corrupted
+                Essence on permanent unlocks.
+              </td>
+            </tr>
+            <tr>
+              <td>Controls &amp; Buttons</td>
+              <td>Opens this guide for controls and button functions.</td>
+            </tr>
+            <tr>
+              <td>Settings</td>
+              <td>Toggle sound and adjust volume; settings are saved locally.</td>
+            </tr>
+            <tr>
+              <td>Weapon option buttons</td>
+              <td>Choose the starting weapon or the bonus weapon offered every 5 levels.</td>
+            </tr>
+            <tr>
+              <td>Cancel</td>
+              <td>
+                Closes the weapon dialog (picks the first option for a starting weapon, cancels a
+                bonus weapon).
+              </td>
+            </tr>
+            <tr>
+              <td>Upgrade option buttons</td>
+              <td>Pick one of three level-up upgrades and resume the run.</td>
+            </tr>
+            <tr>
+              <td>Pause: Resume</td>
+              <td>Closes the pause menu and continues the run.</td>
+            </tr>
+            <tr>
+              <td>Pause: Controls &amp; Buttons</td>
+              <td>Opens the controls guide while paused.</td>
+            </tr>
+            <tr>
+              <td>Pause: Fuse Weapons</td>
+              <td>Lists available Glyph Fusion recipes and lets you combine matching weapons.</td>
+            </tr>
+            <tr>
+              <td>Passive ability option buttons</td>
+              <td>
+                Choose one passive ability at levels 3, 6, 9... (up to 6 passive slots). Skip
+                discards the offer.
+              </td>
+            </tr>
+            <tr>
+              <td>Pause button / <kbd>Esc</kbd></td>
+              <td>
+                Pauses the run and opens the pause menu (Resume, Fuse Weapons, Controls &amp;
+                Buttons, Settings, Quit).
+              </td>
+            </tr>
+            <tr>
+              <td>Pause: Settings</td>
+              <td>Opens sound settings while paused.</td>
+            </tr>
+            <tr>
+              <td>Pause: Quit to Main Menu</td>
+              <td>Abandons the current run and returns to the main menu.</td>
+            </tr>
+            <tr>
+              <td>Fuse button</td>
+              <td>Consumes component weapons and creates the fused evolved weapon.</td>
+            </tr>
+            <tr>
+              <td>Play Again</td>
+              <td>
+                Starts a fresh run immediately with the same selected character, world, and
+                difficulty, then opens weapon selection.
+              </td>
+            </tr>
+            <tr>
+              <td>Main Menu</td>
+              <td>Returns to the main menu from the results screen.</td>
+            </tr>
+            <tr>
+              <td>Touch: Dash / Special / Interact</td>
+              <td>On-screen equivalents of Shift, Space, and E for touch devices.</td>
+            </tr>
+            <tr>
+              <td>Close / Back</td>
+              <td>Closes the current dialog and returns to the previous screen.</td>
+            </tr>
+          </tbody>
+        </table>
+        <button id="controls-close" class="modal-close" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- Settings modal -->
+    <div id="settings-modal" class="modal-overlay" style="display: none">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Settings">
+        <h2>Settings</h2>
+        <label class="settings-row">
+          <span>Sound effects</span>
+          <input id="settings-sound" type="checkbox" checked />
+        </label>
+        <label class="settings-row">
+          <span>Volume</span>
+          <input id="settings-volume" type="range" min="0" max="1" step="0.05" value="0.25" />
+          <span id="settings-volume-value">25%</span>
+        </label>
+        <p class="settings-hint">Settings are stored locally in your browser.</p>
+        <button id="settings-close" class="modal-close" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- Weapon Selection Modal -->
+    <div id="weapon-selection-modal" class="modal-overlay" style="display: none">
+      <div class="modal-content">
+        <h2>Choose your starting weapon</h2>
+        <p>Select one of the following options:</p>
+        <div id="weapon-options" class="weapon-options"></div>
+        <button id="modal-cancel" class="modal-close">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Passive Ability Selection Modal -->
+    <div id="passive-selection-modal" class="modal-overlay" style="display: none">
+      <div
+        class="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Passive ability selection"
+      >
+        <h2>Choose a passive ability</h2>
+        <p>Passive abilities are permanent for this run (up to 6).</p>
+        <div id="passive-options" class="weapon-options"></div>
+        <button id="passive-cancel" class="modal-close" type="button">Skip</button>
+      </div>
+    </div>
+
+    <!-- Permanent Progression Modal -->
+    <div id="meta-modal" class="modal-overlay" style="display: none">
+      <div
+        class="modal-content meta-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Permanent Progression"
+      >
+        <h2>Permanent Progression</h2>
+        <div id="meta-currencies" class="meta-currencies"></div>
+        <div id="meta-list" class="meta-list"></div>
+        <button id="meta-close" class="modal-close" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="modal-overlay" style="display: none">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Pause menu">
+        <h2>Paused</h2>
+        <p id="pause-summary">Run paused.</p>
+        <div class="main-menu-actions">
+          <button id="pause-resume" class="main-menu-btn" type="button">Resume</button>
+          <button id="pause-fusion" class="main-menu-btn" type="button">Fuse Weapons</button>
+          <button id="pause-controls" class="main-menu-btn" type="button">
+            Controls &amp; Buttons
+          </button>
+          <button id="pause-settings" class="main-menu-btn" type="button">Settings</button>
+          <button id="pause-quit" class="main-menu-btn" type="button">Quit to Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fusion Modal -->
+    <div id="fusion-modal" class="modal-overlay" style="display: none">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-label="Glyph Fusion">
+        <h2>Glyph Fusion</h2>
+        <p>Combine matching weapons to create an evolved weapon. Components are consumed.</p>
+        <div id="fusion-options" class="weapon-options"></div>
+        <button id="fusion-close" class="modal-close" type="button">Back</button>
+      </div>
+    </div>
+
+    <!-- Game Over / Results Modal -->
+    <div id="game-over-modal" class="modal-overlay" style="display: none">
+      <div class="modal-content">
+        <h2 id="go-title">Game Over</h2>
+        <p>
+          You survived for <span id="go-kills">0</span> kills and reached
+          <span id="go-level">Level 1</span>.
+        </p>
+        <p id="go-summary" class="results-summary"></p>
+        <p id="go-rewards" class="results-rewards"></p>
+        <div id="go-contact-log"></div>
+        <p>Press <kbd>Enter</kbd> to restart or <kbd>Escape</kbd> to return to the menu.</p>
+        <div class="results-actions">
+          <button id="go-restart" class="modal-close">Play Again</button>
+          <button id="go-main-menu" class="modal-close secondary-btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
