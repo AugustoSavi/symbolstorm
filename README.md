@@ -1,7 +1,7 @@
 # Symbolstorm — Agent Kit
 
 [![CI](https://github.com/AugustoSavi/symbolstorm/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AugustoSavi/symbolstorm/actions/workflows/ci.yml?query=branch%3Amain)
-![Coverage](https://img.shields.io/badge/coverage-96.6%25-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-95.8%25-brightgreen)
 
 - `AGENTS.md`: repository-wide project and engineering instructions.
 - `GAME_DESIGN_DOCUMENT.MD`: game design document and concept definition.
@@ -38,9 +38,10 @@ Individual map captures are available in
 
 ## Running locally
 
-Run `npm install`, then `npm run dev`. Vite listens on port 3000 on all network
-interfaces. Open `http://localhost:3000/` on the host, or
-`http://<host-LAN-address>:3000/` on a phone connected to the same network.
+Requires Node.js 22.12 or newer. Run `npm install`, then `npm run dev`. Vite
+listens on port 3000 on all network interfaces. Open `http://localhost:3000/`
+on the host, or `http://<host-LAN-address>:3000/` on a phone connected to the
+same network.
 Your firewall must allow connections to that port.
 
 Use WASD on a keyboard. On a touchscreen, drag on the game area to move and
