@@ -7,6 +7,7 @@ import {
   getNextLevelXp,
 } from './application/game/GameQueries.js';
 import { TouchGesture } from './presentation/input/touchGesture.js';
+import { MusicManager } from './presentation/audio/MusicManager.js';
 import { openRunSelectorDialog } from './presentation/input/runSelectorDialog.js';
 import {
   DEFAULT_CONTROL_BINDINGS,
@@ -185,6 +186,47 @@ function restartLoop() {
 }
 
 // ---------------------------------------------------------------------------
+// Run music (procedural, one generated config per level)
+// ---------------------------------------------------------------------------
+
+let musicManager = null;
+let musicSeedCounter = 0;
+
+/**
+ * Creates a MusicManager for the current run's biome. The biome config is
+ * generated randomly (seeded PRNG port) so each level gets its own music.
+ * @returns {MusicManager}
+ */
+function createMusicManager() {
+  const biomeId = game.biomeId ?? 'circle-9-treachery';
+  const random = new RandomProviderImpl(`music-${biomeId}-${musicSeedCounter++}`);
+  return new MusicManager({
+    createAudioContext: () => {
+      const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
+      return AudioContextClass ? new AudioContextClass() : null;
+    },
+    enabled: settings.soundEnabled,
+    volume: settings.volume,
+    biomeId,
+    random,
+  });
+}
+
+/** Starts (or restarts) the run music for the current run. */
+function startRunMusic() {
+  stopRunMusic();
+  musicManager = createMusicManager();
+}
+
+/** Stops the run music. */
+function stopRunMusic() {
+  if (musicManager) {
+    musicManager.stop();
+    musicManager = null;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Menu selectors and UI visibility
 // ---------------------------------------------------------------------------
 
@@ -351,6 +393,7 @@ function startNewGame() {
     unlockedFusions: meta.unlockedFusions,
   });
   hideMainMenu();
+  startRunMusic();
   showWeaponSelectionModal(game.generateStartingWeaponOptions());
 }
 
@@ -767,9 +810,11 @@ function showWeaponSelectionModal(
 
     btn.addEventListener('click', () => {
       weaponModal.style.display = 'none';
+      const wasRunning = Boolean(game.running);
       selectFn(opt);
       audio.play('select');
       updateRunUiVisibility();
+      if (!wasRunning && game.running) startRunMusic();
       restartLoop();
     });
 
@@ -784,9 +829,11 @@ function showWeaponSelectionModal(
   cancelBtn.onclick = () => {
     weaponModal.style.display = 'none';
     if (cancelSelects) {
+      const wasRunning = Boolean(game.running);
       selectFn(options[0]);
       audio.play('select');
       updateRunUiVisibility();
+      if (!wasRunning && game.running) startRunMusic();
     } else if (game.pendingBonusWeaponSelection) {
       game.pendingBonusWeaponSelection = false;
     }
@@ -947,6 +994,7 @@ function closeFusionModal() {
 
 function quitToMainMenu() {
   stopLoop();
+  stopRunMusic();
   game.pause();
   showMainMenu();
 }
@@ -1026,6 +1074,7 @@ function recordRunIfNeeded() {
 
 function showGameOverModal() {
   stopLoop();
+  stopRunMusic();
   resetInput();
   recordRunIfNeeded();
   const victory = Boolean(game.victory);
@@ -1087,6 +1136,7 @@ function restartGame() {
     unlockedFusions: meta.unlockedFusions,
   });
   hideMainMenu();
+  stopRunMusic();
   updateRunUiVisibility();
   showWeaponSelectionModal(game.generateStartingWeaponOptions());
 }
@@ -1176,6 +1226,14 @@ function gameLoop(timestamp) {
   }
 
   updateHud(snapshot, fps);
+  if (musicManager) {
+    musicManager.update({
+      elapsedSeconds: snapshot.time,
+      runDurationSeconds: snapshot.runDurationSeconds,
+      aliveEnemies: snapshot.enemies.length,
+      maxEnemies: MAX_ENEMIES ?? 200,
+    });
+  }
   updateRunUiVisibility();
 
   // Game Over / Victory check (after rendering so we see the final frame)

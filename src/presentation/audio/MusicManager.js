@@ -18,6 +18,192 @@
  *   // when the run ends or returns to the main menu.
  */
 
+/**
+ * Static biome music templates. Used when no random port is injected.
+ * Each biome gets a root frequency (Hz), a scale expressed as semitone
+ * offsets from the root, a base number of parallel oscillators (layers),
+ * and a base tempo in beats-per-minute (BPM).
+ * @type {Object.<string, Object>}
+ */
+export const BIOME_MUSIC_TEMPLATES = {
+  'circle-1-limbo': {
+    rootFreq: 110,
+    scale: [0, 4, 7, 9], // minor third, perfect fifth, minor sixth
+    baseLayers: 1,
+    baseBpm: 30,
+  },
+  'circle-2-lust': {
+    rootFreq: 130,
+    scale: [0, 3, 7, 8, 11],
+    baseLayers: 2,
+    baseBpm: 36,
+  },
+  'circle-3-gluttony': {
+    rootFreq: 147,
+    scale: [0, 5, 7, 10],
+    baseLayers: 2,
+    baseBpm: 40,
+  },
+  'circle-4-greed': {
+    rootFreq: 165,
+    scale: [0, 4, 7, 9],
+    baseLayers: 3,
+    baseBpm: 48,
+  },
+  'circle-5-anger': {
+    rootFreq: 185,
+    scale: [0, 3, 6, 8, 10],
+    baseLayers: 3,
+    baseBpm: 55,
+  },
+  'circle-6-heresy': {
+    rootFreq: 208,
+    scale: [0, 4, 7, 9],
+    baseLayers: 4,
+    baseBpm: 62,
+  },
+  'circle-7-violence': {
+    rootFreq: 233,
+    scale: [0, 5, 8, 10],
+    baseLayers: 4,
+    baseBpm: 70,
+  },
+  'circle-8-fraud': {
+    rootFreq: 262,
+    scale: [0, 3, 7, 8],
+    baseLayers: 5,
+    baseBpm: 80,
+  },
+  'circle-9-treachery': {
+    rootFreq: 294,
+    scale: [0, 2, 6, 9],
+    baseLayers: 6,
+    baseBpm: 96,
+  },
+};
+
+/**
+ * Allowed value ranges for randomized generation, per biome id.
+ * @type {Object.<string, {minRootFreq: number, maxRootFreq: number, minLayers: number, maxLayers: number, minBpm: number, maxBpm: number}>}
+ */
+export const BIOME_MUSIC_RANGES = {
+  'circle-1-limbo': {
+    minRootFreq: 88,
+    maxRootFreq: 132,
+    minLayers: 1,
+    maxLayers: 2,
+    minBpm: 24,
+    maxBpm: 36,
+  },
+  'circle-2-lust': {
+    minRootFreq: 104,
+    maxRootFreq: 156,
+    minLayers: 1,
+    maxLayers: 3,
+    minBpm: 29,
+    maxBpm: 43,
+  },
+  'circle-3-gluttony': {
+    minRootFreq: 118,
+    maxRootFreq: 176,
+    minLayers: 1,
+    maxLayers: 3,
+    minBpm: 32,
+    maxBpm: 48,
+  },
+  'circle-4-greed': {
+    minRootFreq: 132,
+    maxRootFreq: 198,
+    minLayers: 2,
+    maxLayers: 4,
+    minBpm: 38,
+    maxBpm: 58,
+  },
+  'circle-5-anger': {
+    minRootFreq: 148,
+    maxRootFreq: 222,
+    minLayers: 2,
+    maxLayers: 4,
+    minBpm: 44,
+    maxBpm: 66,
+  },
+  'circle-6-heresy': {
+    minRootFreq: 166,
+    maxRootFreq: 250,
+    minLayers: 2,
+    maxLayers: 5,
+    minBpm: 50,
+    maxBpm: 74,
+  },
+  'circle-7-violence': {
+    minRootFreq: 186,
+    maxRootFreq: 280,
+    minLayers: 3,
+    maxLayers: 5,
+    minBpm: 56,
+    maxBpm: 84,
+  },
+  'circle-8-fraud': {
+    minRootFreq: 210,
+    maxRootFreq: 314,
+    minLayers: 3,
+    maxLayers: 6,
+    minBpm: 64,
+    maxBpm: 96,
+  },
+  'circle-9-treachery': {
+    minRootFreq: 235,
+    maxRootFreq: 353,
+    minLayers: 3,
+    maxLayers: 6,
+    minBpm: 76,
+    maxBpm: 115,
+  },
+};
+
+/** Copies the static templates so callers cannot mutate them. */
+function cloneTemplateConfigs() {
+  const copy = {};
+  for (const [id, config] of Object.entries(BIOME_MUSIC_TEMPLATES)) {
+    copy[id] = { ...config, scale: [...config.scale] };
+  }
+  return copy;
+}
+
+/** Fisher-Yates shuffle using the injected random port. */
+function shuffleScale(scale, random) {
+  const copy = [...scale];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(random.next() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/**
+ * Generates randomized biome configs for every biome. Each config is
+ * derived from its template but with a random root frequency, layer count,
+ * tempo, and scale order, so each level gets its own music.
+ * @param {Object} random - Random port with next() (float in [0,1)) and int(min,max).
+ * @returns {Object.<string, Object>} biome id -> { rootFreq, scale, baseLayers, baseBpm }
+ */
+export function generateBiomeConfigs(random) {
+  const configs = {};
+  for (const [id, template] of Object.entries(BIOME_MUSIC_TEMPLATES)) {
+    const range = BIOME_MUSIC_RANGES[id];
+    const rootFreq = random.float(range.minRootFreq, range.maxRootFreq);
+    const baseLayers = random.int(range.minLayers, range.maxLayers);
+    const baseBpm = random.int(range.minBpm, range.maxBpm);
+    configs[id] = {
+      rootFreq,
+      scale: shuffleScale(template.scale, random),
+      baseLayers,
+      baseBpm,
+    };
+  }
+  return configs;
+}
+
 export class MusicManager {
   /**
    * @param {Object} params
@@ -25,12 +211,15 @@ export class MusicManager {
    * @param {boolean} [params.enabled=true] - Whether music is globally enabled.
    * @param {number} [params.volume=0.25] - Master volume (0-1).
    * @param {string} [params.biomeId='circle-9-treachery'] - Biome identifier for music selection.
+   * @param {Object} [params.random] - Random port (next(), int(min,max), float(min,max))
+   *   used to generate randomized biome configs. When omitted, static templates are used.
    */
   constructor({
     createAudioContext,
     enabled = true,
     volume = 0.25,
     biomeId = 'circle-9-treachery',
+    random = null,
   } = {}) {
     this.createAudioContext = createAudioContext;
     this.enabled = Boolean(enabled);
@@ -45,6 +234,9 @@ export class MusicManager {
     this.nextSchedule = 0; // next audio time to schedule a note
     this.beatInterval = 1; // seconds per beat, derived from tempo
 
+    // Random port used to generate biome configs (null keeps static templates).
+    this.random = random ?? null;
+
     // Biome-based music configuration (root frequency, scale intervals, base layers, base tempo).
     this.biomeConfigs = this._loadBiomeConfigs();
 
@@ -57,71 +249,17 @@ export class MusicManager {
 
   /**
    * Load biome-specific music configuration.
+   *
+   * When a random port was injected, each biome config is generated
+   * randomly (root frequency, layer count, tempo, and scale order) so
+   * every level gets its own music. Without a random port, the static
+   * templates are used.
    * @returns {Object.<string, Object>}
    * @private
    */
   _loadBiomeConfigs() {
-    // Each biome gets a root frequency (Hz), a scale expressed as semitone
-    // offsets from the root, a base number of parallel oscillators (layers),
-    // and a base tempo in beats-per-minute (BPM). Higher circle numbers start
-    // calmer and progress to more tension; the tension is further modulated by
-    // run time and enemy presence.
-    return {
-      'circle-1-limbo': {
-        rootFreq: 110,
-        scale: [0, 4, 7, 9], // minor third, perfect fifth, minor sixth
-        baseLayers: 1,
-        baseBpm: 30,
-      },
-      'circle-2-lust': {
-        rootFreq: 130,
-        scale: [0, 3, 7, 8, 11],
-        baseLayers: 2,
-        baseBpm: 36,
-      },
-      'circle-3-gluttony': {
-        rootFreq: 147,
-        scale: [0, 5, 7, 10],
-        baseLayers: 2,
-        baseBpm: 40,
-      },
-      'circle-4-greed': {
-        rootFreq: 165,
-        scale: [0, 4, 7, 9],
-        baseLayers: 3,
-        baseBpm: 48,
-      },
-      'circle-5-anger': {
-        rootFreq: 185,
-        scale: [0, 3, 6, 8, 10],
-        baseLayers: 3,
-        baseBpm: 55,
-      },
-      'circle-6-heresy': {
-        rootFreq: 208,
-        scale: [0, 4, 7, 9],
-        baseLayers: 4,
-        baseBpm: 62,
-      },
-      'circle-7-violence': {
-        rootFreq: 233,
-        scale: [0, 5, 8, 10],
-        baseLayers: 4,
-        baseBpm: 70,
-      },
-      'circle-8-fraud': {
-        rootFreq: 262,
-        scale: [0, 3, 7, 8],
-        baseLayers: 5,
-        baseBpm: 80,
-      },
-      'circle-9-treachery': {
-        rootFreq: 294,
-        scale: [0, 2, 6, 9],
-        baseLayers: 6,
-        baseBpm: 96,
-      },
-    };
+    if (this.random) return generateBiomeConfigs(this.random);
+    return cloneTemplateConfigs();
   }
 
   /**
