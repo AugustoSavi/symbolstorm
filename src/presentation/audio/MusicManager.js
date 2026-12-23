@@ -10,17 +10,6 @@
  * octave-doubled layers and a smooth arpeggiated pattern, so the music sounds
  * coherent and pleasant to listen to. As tension rises, layers are added and
  * the arpeggio cycles faster with brighter filters and more volume.
- *
- * Usage:
- *   const music = new MusicManager({
- *     createAudioContext: () => new (window.AudioContext || window.webkitAudioContext)(),
- *     enabled: settings.soundEnabled,
- *     volume: settings.volume,
- *     biomeId: game.biomeId,   // e.g. 'circle-1-limbo'
- *   });
- *   // In the game loop, call music.update(snapshot) each tick.
- *   // The music starts automatically when the run becomes running and stops
- *   // when the run ends or returns to the main menu.
  */
 
 /**
@@ -118,16 +107,6 @@ function cloneTemplateConfigs() {
   return copy;
 }
 
-/** Fisher-Yates shuffle using the injected random port (kept for API compatibility). */
-function shuffleScale(scale, random) {
-  const copy = [...scale];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(random.next() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 /**
  * Generates randomized biome configs for every biome.
  * The chord is fixed (major triad) for harmonious output; baseLayers and
@@ -194,6 +173,9 @@ export class MusicManager {
 
     // Arpeggio cycle: chord tones in order
     this.chord = this.config.chord;
+
+    // Master output gain node used for the 3-second fade-in at start.
+    this.masterGain = null;
   }
 
   /**
@@ -221,6 +203,10 @@ export class MusicManager {
       if (this.context.state === 'suspended') {
         this.context.resume().catch(() => {});
       }
+      // Master gain used for the global volume and the initial fade-in.
+      this.masterGain = this.context.createGain();
+      this.masterGain.gain.value = 0;
+      this.masterGain.connect(this.context.destination);
       this._initOscillators();
     } catch {
       this.context = null;
@@ -261,11 +247,15 @@ export class MusicManager {
       osc.frequency.value = frequency;
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(this.context.destination);
+      gain.connect(this.masterGain);
       osc.start();
 
       this.oscillators.push({ osc, gain, filter, scaleDeg, octaveOffset });
     }
+    // 3‑second fade‑in when the music starts
+    const now = this.context.currentTime;
+    this.masterGain.gain.setValueAtTime(0, now);
+    this.masterGain.gain.linearRampToValueAtTime(this.volume, now + 3);
     // Initial chord: play all chord tones in order (arpeggio)
     this._scheduleNextBeat(0);
   }
@@ -347,7 +337,7 @@ export class MusicManager {
     osc.frequency.value = frequency;
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(this.context.destination);
+    gain.connect(this.masterGain);
     osc.start();
     this.oscillators.push({ osc, gain, filter, scaleDeg, octaveOffset });
   }
@@ -407,6 +397,18 @@ export class MusicManager {
     if (this.context && this.context.state === 'suspended') {
       this.context.resume().catch(() => {});
     }
+  }
+
+  /**
+   * Set the master volume (0-1) for the music master gain.
+   * Applies immediately to any playing music.
+   * @param {number} volume - New volume between 0 and 1.
+   */
+  setVolume(volume) {
+    if (!this.masterGain) return;
+    const v = Math.min(1, Math.max(0, Number(volume)));
+    this.volume = v;
+    this.masterGain.gain.value = v;
   }
 
   /**

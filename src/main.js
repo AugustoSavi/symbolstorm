@@ -502,6 +502,9 @@ function closeSettingsModal() {
 function persistSettings() {
   settingsStorage.save(settings);
   audio.configure({ enabled: settings.soundEnabled, volume: settings.volume });
+  if (musicManager) {
+    musicManager.setVolume(settings.volume);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -903,9 +906,11 @@ function showPassiveSelectionModal(options) {
 
 function openPauseModal() {
   if (game.gameOver || !game.player?.isAlive() || game.weapons.length === 0) return;
-  if (game.running) game.pause();
+  const wasRunning = game.running;
+  if (wasRunning) game.pause();
+  // Silence the background music immediately when the run is paused.
+  if (wasRunning) stopRunMusic();
   resetInput();
-  if (game.running) stopRunMusic();
   if (pauseSummary) {
     const character = game.characterName ?? 'Wanderer';
     const biome = getBiomeName(game.world?.biome);
@@ -918,10 +923,13 @@ function openPauseModal() {
 }
 
 function resumeGame() {
-  if (game.running) startRunMusic();
+  game.resume();
+  // Restart music if the run is running and the music was stopped during pause.
+  if (game.running && !musicManager) {
+    startRunMusic();
+  }
   pauseModal.style.display = 'none';
   fusionModal.style.display = 'none';
-  game.resume();
   updateRunUiVisibility();
   if (animationFrameId === null) restartLoop();
 }
