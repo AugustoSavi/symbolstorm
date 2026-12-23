@@ -6,6 +6,11 @@
  * and enemy presence. Audio is optional and never breaks gameplay; it never
  * throws during autoplay restrictions.
  *
+ * Harmony: every level uses a consonant chord (major triad by default) with
+ * octave-doubled layers and a smooth arpeggiated pattern, so the music sounds
+ * coherent and pleasant to listen to. As tension rises, layers are added and
+ * the arpeggio cycles faster with brighter filters and more volume.
+ *
  * Usage:
  *   const music = new MusicManager({
  *     createAudioContext: () => new (window.AudioContext || window.webkitAudioContext)(),
@@ -20,63 +25,62 @@
 
 /**
  * Static biome music templates. Used when no random port is injected.
- * Each biome gets a root frequency (Hz), a scale expressed as semitone
- * offsets from the root, a base number of parallel oscillators (layers),
- * and a base tempo in beats-per-minute (BPM).
+ * Each biome shares a consonant major triad [0, 4, 7] so every level
+ * sounds harmonically coherent. `baseLayers` and `baseBpm` vary per biome.
  * @type {Object.<string, Object>}
  */
 export const BIOME_MUSIC_TEMPLATES = {
   'circle-1-limbo': {
     rootFreq: 110,
-    scale: [0, 4, 7, 9], // minor third, perfect fifth, minor sixth
-    baseLayers: 1,
+    chord: [0, 4, 7],
+    baseLayers: 2,
     baseBpm: 30,
   },
   'circle-2-lust': {
     rootFreq: 130,
-    scale: [0, 3, 7, 8, 11],
-    baseLayers: 2,
+    chord: [0, 4, 7],
+    baseLayers: 3,
     baseBpm: 36,
   },
   'circle-3-gluttony': {
     rootFreq: 147,
-    scale: [0, 5, 7, 10],
-    baseLayers: 2,
+    chord: [0, 4, 7],
+    baseLayers: 3,
     baseBpm: 40,
   },
   'circle-4-greed': {
     rootFreq: 165,
-    scale: [0, 4, 7, 9],
-    baseLayers: 3,
+    chord: [0, 4, 7],
+    baseLayers: 4,
     baseBpm: 48,
   },
   'circle-5-anger': {
     rootFreq: 185,
-    scale: [0, 3, 6, 8, 10],
-    baseLayers: 3,
+    chord: [0, 4, 7],
+    baseLayers: 4,
     baseBpm: 55,
   },
   'circle-6-heresy': {
     rootFreq: 208,
-    scale: [0, 4, 7, 9],
-    baseLayers: 4,
+    chord: [0, 4, 7],
+    baseLayers: 5,
     baseBpm: 62,
   },
   'circle-7-violence': {
     rootFreq: 233,
-    scale: [0, 5, 8, 10],
-    baseLayers: 4,
+    chord: [0, 4, 7],
+    baseLayers: 5,
     baseBpm: 70,
   },
   'circle-8-fraud': {
     rootFreq: 262,
-    scale: [0, 3, 7, 8],
-    baseLayers: 5,
+    chord: [0, 4, 7],
+    baseLayers: 6,
     baseBpm: 80,
   },
   'circle-9-treachery': {
     rootFreq: 294,
-    scale: [0, 2, 6, 9],
+    chord: [0, 4, 7],
     baseLayers: 6,
     baseBpm: 96,
   },
@@ -84,93 +88,37 @@ export const BIOME_MUSIC_TEMPLATES = {
 
 /**
  * Allowed value ranges for randomized generation, per biome id.
- * @type {Object.<string, {minRootFreq: number, maxRootFreq: number, minLayers: number, maxLayers: number, minBpm: number, maxBpm: number}>}
+ * Only baseLayers and baseBpm vary per biome; the chord is fixed (major triad)
+ * so every level sounds harmonically coherent.
+ * @type {Object.<string, {minLayers: number, maxLayers: number, minBpm: number, maxBpm: number}>}
  */
 export const BIOME_MUSIC_RANGES = {
-  'circle-1-limbo': {
-    minRootFreq: 88,
-    maxRootFreq: 132,
-    minLayers: 1,
-    maxLayers: 2,
-    minBpm: 24,
-    maxBpm: 36,
-  },
-  'circle-2-lust': {
-    minRootFreq: 104,
-    maxRootFreq: 156,
-    minLayers: 1,
-    maxLayers: 3,
-    minBpm: 29,
-    maxBpm: 43,
-  },
-  'circle-3-gluttony': {
-    minRootFreq: 118,
-    maxRootFreq: 176,
-    minLayers: 1,
-    maxLayers: 3,
-    minBpm: 32,
-    maxBpm: 48,
-  },
-  'circle-4-greed': {
-    minRootFreq: 132,
-    maxRootFreq: 198,
-    minLayers: 2,
-    maxLayers: 4,
-    minBpm: 38,
-    maxBpm: 58,
-  },
-  'circle-5-anger': {
-    minRootFreq: 148,
-    maxRootFreq: 222,
-    minLayers: 2,
-    maxLayers: 4,
-    minBpm: 44,
-    maxBpm: 66,
-  },
-  'circle-6-heresy': {
-    minRootFreq: 166,
-    maxRootFreq: 250,
-    minLayers: 2,
-    maxLayers: 5,
-    minBpm: 50,
-    maxBpm: 74,
-  },
-  'circle-7-violence': {
-    minRootFreq: 186,
-    maxRootFreq: 280,
-    minLayers: 3,
-    maxLayers: 5,
-    minBpm: 56,
-    maxBpm: 84,
-  },
-  'circle-8-fraud': {
-    minRootFreq: 210,
-    maxRootFreq: 314,
-    minLayers: 3,
-    maxLayers: 6,
-    minBpm: 64,
-    maxBpm: 96,
-  },
-  'circle-9-treachery': {
-    minRootFreq: 235,
-    maxRootFreq: 353,
-    minLayers: 3,
-    maxLayers: 6,
-    minBpm: 76,
-    maxBpm: 115,
-  },
+  'circle-1-limbo': { minLayers: 1, maxLayers: 2, minBpm: 24, maxBpm: 36 },
+  'circle-2-lust': { minLayers: 1, maxLayers: 3, minBpm: 29, maxBpm: 43 },
+  'circle-3-gluttony': { minLayers: 1, maxLayers: 3, minBpm: 32, maxBpm: 48 },
+  'circle-4-greed': { minLayers: 2, maxLayers: 4, minBpm: 38, maxBpm: 58 },
+  'circle-5-anger': { minLayers: 2, maxLayers: 4, minBpm: 44, maxBpm: 66 },
+  'circle-6-heresy': { minLayers: 2, maxLayers: 5, minBpm: 50, maxBpm: 74 },
+  'circle-7-violence': { minLayers: 3, maxLayers: 5, minBpm: 56, maxBpm: 84 },
+  'circle-8-fraud': { minLayers: 3, maxLayers: 6, minBpm: 64, maxBpm: 96 },
+  'circle-9-treachery': { minLayers: 3, maxLayers: 6, minBpm: 76, maxBpm: 115 },
 };
 
 /** Copies the static templates so callers cannot mutate them. */
 function cloneTemplateConfigs() {
   const copy = {};
-  for (const [id, config] of Object.entries(BIOME_MUSIC_TEMPLATES)) {
-    copy[id] = { ...config, scale: [...config.scale] };
+  for (const [id, template] of Object.entries(BIOME_MUSIC_TEMPLATES)) {
+    copy[id] = {
+      rootFreq: template.rootFreq,
+      chord: [...template.chord],
+      baseLayers: template.baseLayers,
+      baseBpm: template.baseBpm,
+    };
   }
   return copy;
 }
 
-/** Fisher-Yates shuffle using the injected random port. */
+/** Fisher-Yates shuffle using the injected random port (kept for API compatibility). */
 function shuffleScale(scale, random) {
   const copy = [...scale];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -181,22 +129,21 @@ function shuffleScale(scale, random) {
 }
 
 /**
- * Generates randomized biome configs for every biome. Each config is
- * derived from its template but with a random root frequency, layer count,
- * tempo, and scale order, so each level gets its own music.
+ * Generates randomized biome configs for every biome.
+ * The chord is fixed (major triad) for harmonious output; baseLayers and
+ * baseBpm are randomized within per-biome ranges.
  * @param {Object} random - Random port with next() (float in [0,1)) and int(min,max).
- * @returns {Object.<string, Object>} biome id -> { rootFreq, scale, baseLayers, baseBpm }
+ * @returns {Object.<string, Object>} biome id -> { chord, baseLayers, baseBpm }
  */
 export function generateBiomeConfigs(random) {
   const configs = {};
   for (const [id, template] of Object.entries(BIOME_MUSIC_TEMPLATES)) {
     const range = BIOME_MUSIC_RANGES[id];
-    const rootFreq = random.float(range.minRootFreq, range.maxRootFreq);
     const baseLayers = random.int(range.minLayers, range.maxLayers);
     const baseBpm = random.int(range.minBpm, range.maxBpm);
     configs[id] = {
-      rootFreq,
-      scale: shuffleScale(template.scale, random),
+      rootFreq: template.rootFreq,
+      chord: [...template.chord],
       baseLayers,
       baseBpm,
     };
@@ -211,8 +158,8 @@ export class MusicManager {
    * @param {boolean} [params.enabled=true] - Whether music is globally enabled.
    * @param {number} [params.volume=0.25] - Master volume (0-1).
    * @param {string} [params.biomeId='circle-9-treachery'] - Biome identifier for music selection.
-   * @param {Object} [params.random] - Random port (next(), int(min,max), float(min,max))
-   *   used to generate randomized biome configs. When omitted, static templates are used.
+   * @param {Object} [params.random] - Random port (next(), int(min,max)) used to
+   *   randomize baseLayers and baseBpm. When omitted, static templates are used.
    */
   constructor({
     createAudioContext,
@@ -228,32 +175,32 @@ export class MusicManager {
 
     // Lazily created AudioContext and nodes.
     this.context = null;
-    this.oscillators = []; // array of { oscillator, gain, filter }
+    this.oscillators = []; // array of { oscillator, gain, filter, scaleDeg, octaveOffset }
     this.tension = 0; // 0..1 computed from snapshot
-    this.lastUpdateTime = 0; // audio context time of last parameter update
     this.nextSchedule = 0; // next audio time to schedule a note
     this.beatInterval = 1; // seconds per beat, derived from tempo
 
     // Random port used to generate biome configs (null keeps static templates).
     this.random = random ?? null;
 
-    // Biome-based music configuration (root frequency, scale intervals, base layers, base tempo).
+    // Biome-based music configuration.
     this.biomeConfigs = this._loadBiomeConfigs();
 
     // Current config derived from biomeId.
     this.config = this.biomeConfigs[this.biomeId] || this.biomeConfigs['circle-9-treachery'];
 
-    // State for scheduled notes.
-    this.activeNotes = new Set(); // ids of scheduled note events
+    // Max oscillators cap (richness ceiling)
+    this.maxLayers = Math.min(8, this.config.baseLayers);
+
+    // Arpeggio cycle: chord tones in order
+    this.chord = this.config.chord;
   }
 
   /**
    * Load biome-specific music configuration.
    *
-   * When a random port was injected, each biome config is generated
-   * randomly (root frequency, layer count, tempo, and scale order) so
-   * every level gets its own music. Without a random port, the static
-   * templates are used.
+   * When a random port was injected, baseLayers and baseBpm are randomized
+   * per biome. Without a random port, the static templates are used.
    * @returns {Object.<string, Object>}
    * @private
    */
@@ -271,7 +218,6 @@ export class MusicManager {
     if (!this.enabled) return;
     try {
       this.context = this.createAudioContext();
-      // Resume if suspended (autoplay restriction guard).
       if (this.context.state === 'suspended') {
         this.context.resume().catch(() => {});
       }
@@ -282,34 +228,45 @@ export class MusicManager {
   }
 
   /**
-   * Creates the initial set of oscillators based on the biome config.
+   * Creates the initial set of oscillators using harmonic chord voicing.
+   * Layers are assigned chord tones (0, 4, 7 for major triad) and octave
+   * offsets to create a rich, consonant sound.
    * @private
    */
   _initOscillators() {
-    const { rootFreq, scale, baseLayers, baseBpm } = this.config;
+    const { chord, baseLayers } = this.config;
     this.oscillators = [];
-    this.beatInterval = 60 / baseBpm; // seconds per beat
-    for (let i = 0; i < baseLayers; i++) {
+    this.beatInterval = 60 / this.config.baseBpm; // seconds per beat
+
+    // Assign layers: first the chord tones (in order), then octave doubles.
+    const layerAssignments = [];
+    for (const scaleDeg of chord) {
+      layerAssignments.push({ scaleDeg, octaveOffset: 0 });
+    }
+    // Add octave-doubled layers (up an octave) to enrich the sound
+    for (let i = 0; i < baseLayers - chord.length; i++) {
+      layerAssignments.push({ scaleDeg: chord[i % chord.length], octaveOffset: 1 });
+    }
+
+    for (const { scaleDeg, octaveOffset } of layerAssignments) {
       const osc = this.context.createOscillator();
       const gain = this.context.createGain();
       const filter = this.context.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 400; // default low-pass cutoff
-      filter.Q.value = 5;
+      filter.frequency.value = 600;
+      filter.Q.value = 4;
 
       osc.type = 'sine';
-      // Set initial frequency based on root and layer offset.
-      const scaleDeg = scale[i % scale.length];
-      const frequency = rootFreq * 2 ** (scaleDeg / 12);
+      const frequency = this.config.rootFreq * 2 ** ((scaleDeg + 12 * octaveOffset) / 12);
       osc.frequency.value = frequency;
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(this.context.destination);
       osc.start();
 
-      this.oscillators.push({ osc, gain, filter, scaleDeg });
+      this.oscillators.push({ osc, gain, filter, scaleDeg, octaveOffset });
     }
-    // Schedule the first beat immediately.
+    // Initial chord: play all chord tones in order (arpeggio)
     this._scheduleNextBeat(0);
   }
 
@@ -320,86 +277,48 @@ export class MusicManager {
    * @private
    */
   _computeTension(snapshot) {
-    // 1. Phase-based tension from run config phases.
+    // Time-based tension: smoothstep over run duration
+    const totalDuration = (snapshot.runConfig && snapshot.runConfig.runDurationSeconds) || 1200;
+    const timeRatio = Math.min(1, (snapshot.time ?? 0) / totalDuration);
+    const timeTension = timeRatio * timeRatio * (3 - 2 * timeRatio); // smoothstep
+
+    // Phase-based tension (if available)
     const phases = (snapshot.runConfig && snapshot.runConfig.phases) || [];
     const phaseIndex = phases.findIndex((p) => p.id === snapshot.phase?.id);
-    if (phaseIndex === -1) {
-      // Default: use time proportion.
-      const totalDuration = (snapshot.runConfig && snapshot.runConfig.runDurationSeconds) || 1200;
-      const proportion = Math.min(1, (snapshot.time ?? 0) / totalDuration);
-      return proportion;
+    let phaseTension = 0;
+    if (phaseIndex >= 0 && phases.length > 1) {
+      phaseTension = phaseIndex / (phases.length - 1);
     }
-    // Map phase index to tension: earlier phases low, later high.
-    const phaseTension = phaseIndex / Math.max(1, phases.length - 1);
-    // 2. Enemy-based tension: ratio of alive enemies to max possible.
+
+    // Enemy-based tension: ratio of alive enemies to max possible
     const aliveEnemies = (snapshot.enemies || []).filter((e) => e.isAlive !== false).length;
     const maxEnemies = (snapshot.runConfig && snapshot.runConfig.maxEnemies) || 30;
     const enemyRatio = Math.min(1, aliveEnemies / maxEnemies);
-    // 3. Combine: weighted sum, cap at 1.
-    const combined = Math.min(1, phaseTension * 0.6 + enemyRatio * 0.4);
-    return combined;
+
+    // Combine: time 50%, phase 30%, enemies 20%
+    return Math.min(1, timeTension * 0.5 + phaseTension * 0.3 + enemyRatio * 0.2);
   }
 
   /**
    * Update music parameters based on a game snapshot.
-   * Call this from the game loop each tick (or throttled).
    * @param {Object} snapshot - Game snapshot from game.snapshot().
    */
   update(snapshot) {
     if (!this.enabled) return;
-
-    // Ensure AudioContext exists.
     this._ensureContext();
-
     const tension = this._computeTension(snapshot);
-    if (Math.abs(tension - this.tension) < 0.01 && this.oscillators.length > 0) {
-      // Small change; still update parameters for smooth evolution.
-    }
     this.tension = tension;
 
-    const { rootFreq, scale, baseLayers } = this.config;
-    // Adjust number of active oscillators as tension grows.
-    const targetLayers = Math.max(1, Math.round(baseLayers + tension * (6 - baseLayers)));
-    // If we need more oscillators, add them.
-    while (this.oscillators.length < targetLayers) {
-      const i = this.oscillators.length;
-      const osc = this.context.createOscillator();
-      const gain = this.context.createGain();
-      const filter = this.context.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 400;
-      filter.Q.value = 5;
-      osc.type = 'sine';
-      // Offset frequency per layer using scale.
-      const scaleDeg = scale[i % scale.length];
-      const frequency = rootFreq * 2 ** (scaleDeg / 12);
-      osc.frequency.value = frequency;
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.context.destination);
-      osc.start();
-      this.oscillators.push({ osc, gain, filter, scaleDeg });
-    }
-    // If tension dropped and we have extra oscillators beyond config, we could
-    // remove them, but for simplicity keep them (they will just fade out).
-    // Clamp to max 6.
-    const clampedLayers = Math.min(6, this.oscillators.length);
-    // Apply tension-driven modifications to existing oscillators.
-    for (let i = 0; i < clampedLayers; i++) {
-      const { osc, gain, filter, scaleDeg } = this.oscillators[i];
-      // Frequency: root + tension-driven offset (raise pitch slightly with tension).
-      const baseFreq = rootFreq * 2 ** (scaleDeg / 12);
-      const freqShift = 20 * tension; // up to 20 Hz shift upward
-      osc.frequency.value = baseFreq + freqShift;
-      // Gain: increase volume slightly with tension (more intensity).
-      const baseGain = 0.2 + 0.1 * tension;
-      gain.gain.value = baseGain * this.volume;
-      // Filter cutoff: open more with tension for brighter timbre.
-      const cutoff = 400 + 200 * tension;
-      filter.frequency.value = cutoff;
+    // Ensure we have enough layers for the base configuration,
+    // but cap at maxLayers for performance.
+    while (
+      this.oscillators.length < this.config.baseLayers &&
+      this.oscillators.length < this.maxLayers
+    ) {
+      this._addLayer();
     }
 
-    // Schedule a new beat if enough time has passed (throttle to ~1 beat per 0.2s).
+    // Schedule next beat if interval elapsed
     const now = this.context?.currentTime ?? 0;
     if (now >= this.nextSchedule) {
       this._scheduleNextBeat(now);
@@ -407,29 +326,87 @@ export class MusicManager {
   }
 
   /**
-   * Schedule the next beat: adjust oscillator parameters slightly to create
-   * a subtle arpeggiated pattern. Called each time the beat interval elapses.
+   * Add one more layer following the harmonic voicing pattern.
+   * @private
+   */
+  _addLayer() {
+    if (!this.context) return;
+    if (this.oscillators.length >= this.maxLayers) return;
+    const { chord } = this.config;
+    // Add octave-doubled versions of chord tones
+    const scaleDeg = chord[this.oscillators.length % chord.length];
+    const octaveOffset = Math.floor(this.oscillators.length / chord.length) > 0 ? 1 : 0;
+    const osc = this.context.createOscillator();
+    const gain = this.context.createGain();
+    const filter = this.context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 600;
+    filter.Q.value = 4;
+    osc.type = 'sine';
+    const frequency = this.config.rootFreq * 2 ** ((scaleDeg + 12 * octaveOffset) / 12);
+    osc.frequency.value = frequency;
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.context.destination);
+    osc.start();
+    this.oscillators.push({ osc, gain, filter, scaleDeg, octaveOffset });
+  }
+
+  /**
+   * Schedule the next beat: advance each oscillator through the chord tones
+   * to create a gentle arpeggiated pattern. Called each beat interval.
    * @param {number} now - Current audio context time (seconds).
    * @private
    */
   _scheduleNextBeat(now) {
-    // Advance the next schedule time by the beat interval (clamp to avoid drift).
     this.nextSchedule = now + this.beatInterval;
 
-    // For each oscillator, nudge its frequency a tiny amount based on tension
-    // to create a very subtle rhythmic pulsing.
-    const tension = this.tension;
-    for (const { osc, scaleDeg } of this.oscillators) {
-      const baseFreq = this.config.rootFreq * 2 ** (scaleDeg / 12);
-      // Small sinusoidal modulation at half the beat rate for width.
-      const modDepth = 5 * tension; // max 5 Hz shift
-      const modulation = Math.sin(now * 2 * Math.PI) * modDepth;
-      osc.frequency.value = baseFreq + modulation;
+    // Each beat, cycle through chord tones (arpeggio pattern)
+    const rootFreq = this.config.rootFreq;
+    const chord = this.chord.length > 0 ? this.chord : [0, 4, 7];
+    // Arpeggio cycle: root -> fifth -> third -> root (one chord tone per beat)
+    const stepsPerCycle = chord.length;
+    const beatNumber = Math.floor(now / this.beatInterval);
+    const stepIndex = beatNumber % stepsPerCycle;
+
+    // Update each oscillator to the current step's chord tone
+    // with smooth frequency transition (portamento)
+    for (let i = 0; i < this.oscillators.length; i++) {
+      const o = this.oscillators[i];
+      const targetScaleDeg = chord[stepIndex];
+      const targetFreq = rootFreq * 2 ** (targetScaleDeg / 12);
+      // Smooth transition: move 15% toward target each beat
+      const currentFreq = o.osc.frequency.value;
+      const newFreq = currentFreq + (targetFreq - currentFreq) * 0.15;
+      o.osc.frequency.value = newFreq;
+
+      // Filter responds to tension: brighter when more tense
+      const targetFilterFreq = 500 + 400 * this.tension;
+      const filterDiff = targetFilterFreq - o.filter.frequency.value;
+      o.filter.frequency.value += filterDiff * 0.2;
+
+      // Volume breathes with tension
+      const targetGain = 0.2 * (0.6 + 0.4 * this.tension);
+      o.gain.gain.value = targetGain * this.volume;
     }
-    // Reschedule next call on the next tick of this method (recursive setTimeout
-    // would block; instead rely on the game loop's update calls to invoke again).
-    // We do not set a timer here; the game loop's update() will call _scheduleNextBeat
-    // again when enough time has passed.
+  }
+
+  /**
+   * Pause music without destroying context - for game pause.
+   */
+  pause() {
+    if (this.context && this.context.state === 'running') {
+      this.context.suspend().catch(() => {});
+    }
+  }
+
+  /**
+   * Resume music after pause.
+   */
+  resume() {
+    if (this.context && this.context.state === 'suspended') {
+      this.context.resume().catch(() => {});
+    }
   }
 
   /**
@@ -438,8 +415,8 @@ export class MusicManager {
    */
   stop() {
     if (this.context) {
-      for (const { osc } of this.oscillators) {
-        osc.stop ? osc.stop() : undefined;
+      for (const o of this.oscillators) {
+        if (typeof o.osc.stop === 'function') o.osc.stop();
       }
       this.context.close();
       this.context = null;

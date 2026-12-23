@@ -905,6 +905,7 @@ function openPauseModal() {
   if (game.gameOver || !game.player?.isAlive() || game.weapons.length === 0) return;
   if (game.running) game.pause();
   resetInput();
+  if (game.running) stopRunMusic();
   if (pauseSummary) {
     const character = game.characterName ?? 'Wanderer';
     const biome = getBiomeName(game.world?.biome);
@@ -917,6 +918,7 @@ function openPauseModal() {
 }
 
 function resumeGame() {
+  if (game.running) startRunMusic();
   pauseModal.style.display = 'none';
   fusionModal.style.display = 'none';
   game.resume();
