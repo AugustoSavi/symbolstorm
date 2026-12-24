@@ -3,6 +3,7 @@
 **Symbolstorm** is a fast-paced isometric action roguelite played directly in the browser. Everything in the world — the player, enemies, weapons, projectiles, and effects — is rendered as colored monospaced glyphs (7‑bit ASCII and single‑grapheme Unicode symbols).
 
 ### Core loop
+
 1. **Start a run** — choose a character, circle map, and difficulty, then pick your starting weapon from three options.
 2. **Move and survive** — navigate the circle map with free movement while your weapons attack automatically.
 3. **Fight enemies** — defeat swarms of foes, collect XP, gold, energy, and glyph pickups.
@@ -15,14 +16,17 @@
 ## Screenshots
 
 ### Home
+
 ![Symbolstorm main menu](.github/resources/home.png)
 
 ### The Nine Circles
+
 ![The nine circle maps in Symbolstorm](.github/resources/maps.png)
 
 Individual map captures are available in [`.github/resources/maps/`](.github/resources/maps).
 
 ### Gameplay
+
 ![Symbolstorm gameplay](.github/resources/gameplay.png)
 
 ---
@@ -30,7 +34,7 @@ Individual map captures are available in [`.github/resources/maps/`](.github/res
 ## Features
 
 - **Glyph-based visuals** — every entity is a single grapheme with an explicit cell width (1 narrow, 2 wide). Colorful, monospaced, and CRT-friendly.
-- **Nine circle maps** — inspired by Dante’s *Divine Comedy* (_Inferno_). Circle 9 (Treachery) is free; Circles 1–8 are unlocked with gold earned across runs.
+- **Nine circle maps** — inspired by Dante’s _Divine Comedy_ (_Inferno_). Circle 9 (Treachery) is free; Circles 1–8 are unlocked with gold earned across runs.
 - **Enemy archetypes** — Swarm, Runner, Tank, Shooter, Corruptor, plus Elite and Boss variants with telegraphed area attacks.
 - **Automatic weapon attacks** — you control movement and positioning; weapons fire on their own cooldowns.
 - **Glyph Fusion** — combine matching owned weapons to create evolved weapons with new patterns.
@@ -43,17 +47,19 @@ Individual map captures are available in [`.github/resources/maps/`](.github/res
 ## Controls
 
 ### Keyboard
-| Action | Key |
-|--------|-----|
-| Move | `WASD` |
-| Dash | `Shift` |
-| Special ability | `Space` |
-| Interact / pickups | `E` |
-| Glyph Fusion menu | `F` |
-| Pause / resume | `Esc` |
+
+| Action               | Key     |
+| -------------------- | ------- |
+| Move                 | `WASD`  |
+| Dash                 | `Shift` |
+| Special ability      | `Space` |
+| Interact / pickups   | `E`     |
+| Glyph Fusion menu    | `F`     |
+| Pause / resume       | `Esc`   |
 | Restart from results | `Enter` |
 
 ### Gamepad (auto‑detected)
+
 - Left stick / D‑pad: move
 - `A`: dash
 - `B`: interact
@@ -62,6 +68,7 @@ Individual map captures are available in [`.github/resources/maps/`](.github/res
 - `Start`: pause / resume
 
 ### Touch
+
 - Drag on the canvas to move, release to stop.
 - On‑screen **Dash**, **Special**, and **Interact** buttons plus a **Pause** button.
 
@@ -85,15 +92,15 @@ Open `http://localhost:3000/` on your host, or `http://<host-LAN-address>:3000/`
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start the Vite development server |
-| `npm run build` | Production build with Vite |
-| `npm run lint` | Run ESLint over `src/` |
-| `npm test` | Run Vitest unit and integration tests |
+| Command                 | Description                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| `npm run dev`           | Start the Vite development server                                                 |
+| `npm run build`         | Production build with Vite                                                        |
+| `npm run lint`          | Run ESLint over `src/`                                                            |
+| `npm test`              | Run Vitest unit and integration tests                                             |
 | `npm run test:coverage` | Run tests with coverage thresholds (90% statements/lines/functions, 80% branches) |
-| `npm run test:e2e` | Run Playwright end‑to‑end tests |
-| `npm run ci` | Run lint → coverage → build (the CI entry point) |
+| `npm run test:e2e`      | Run Playwright end‑to‑end tests                                                   |
+| `npm run ci`            | Run lint → coverage → build (the CI entry point)                                  |
 
 The GitHub Actions **CI** workflow runs formatting, linting, coverage‑gated tests, build, and Playwright E2E on pushes and pull requests to `main`; the branch ruleset requires CI to pass before merging. Playwright’s Chromium browser must be installed (`npx playwright install chromium`) for the browser tests.
 
