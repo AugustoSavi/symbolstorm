@@ -73,7 +73,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload Pages artifact
-        =: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
