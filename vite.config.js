@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   root: '.',
   publicDir: 'public',
-  base: '/symbolstorm/',  // <-- caminho base para o site no GitHub Pages
+  base: '/symbolstorm/', // <-- caminho base para o site no GitHub Pages
   build: {
     outDir: 'dist',
     sourcemap: true,
