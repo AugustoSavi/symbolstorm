@@ -3,7 +3,10 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   root: '.',
   publicDir: 'public',
-  base: process.env.VITE_BASE_PATH || '/',
+  base: (() => {
+    const raw = process.env.VITE_BASE_PATH || '/';
+    return raw.endsWith('/') ? raw : `${raw}/`;
+  })(),
   build: {
     outDir: 'dist',
     sourcemap: true,
