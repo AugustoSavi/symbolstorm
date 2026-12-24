@@ -283,7 +283,11 @@ describe('LevelMusicService', () => {
   });
 
   it('setVolume updates master volume and current source', async () => {
-    const music = new LevelMusicService({ loadTrack: fakeLoader, level: 'circle-1-limbo', volume: 0.2 });
+    const music = new LevelMusicService({
+      loadTrack: fakeLoader,
+      level: 'circle-1-limbo',
+      volume: 0.2,
+    });
     await music.start();
     music.setVolume(0.8);
     expect(music.volume).toBe(0.8);

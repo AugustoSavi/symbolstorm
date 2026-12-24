@@ -50,7 +50,9 @@ export async function startRunFromMenu(page, { strongest = false, freeze = false
         selected = option;
       }
     }
-    expect(maxDamage, 'The seeded starting choices must include a damaging weapon').toBeGreaterThan(0);
+    expect(maxDamage, 'The seeded starting choices must include a damaging weapon').toBeGreaterThan(
+      0,
+    );
   }
   const weaponName = await selected.locator('.weapon-option-name').innerText();
   if (freeze) await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
@@ -70,9 +72,14 @@ export async function observeCanvas(page) {
     window.__canvasFrame = null;
     window.__trustedTouchEvents = [];
     for (const type of ['touchstart', 'touchmove', 'touchend']) {
-      document.addEventListener(type, (event) => {
-        if (event.isTrusted && event.target.id === 'game-canvas') window.__trustedTouchEvents.push(type);
-      }, true);
+      document.addEventListener(
+        type,
+        (event) => {
+          if (event.isTrusted && event.target.id === 'game-canvas')
+            window.__trustedTouchEvents.push(type);
+        },
+        true,
+      );
     }
     CanvasRenderingContext2D.prototype.clearRect = function (...args) {
       if (this.canvas.id === 'game-canvas') {
@@ -86,7 +93,11 @@ export async function observeCanvas(page) {
         const ratio = window.devicePixelRatio;
         const centerX = this.canvas.width / ratio / 2;
         const centerY = this.canvas.height / ratio / 2;
-        if (this.font === '12px monospace' && Math.abs(x - centerX) < 100 && Math.abs(y - centerY) < 100) {
+        if (
+          this.font === '12px monospace' &&
+          Math.abs(x - centerX) < 100 &&
+          Math.abs(y - centerY) < 100
+        ) {
           terrain.push({ text, x, y });
         }
         if (text === '@' && this.font === '16px monospace' && terrain.length) {

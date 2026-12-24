@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { TouchGesture, screenDeltaToWorldDirection } from '../../src/presentation/input/touchGesture.js';
+import {
+  TouchGesture,
+  screenDeltaToWorldDirection,
+} from '../../src/presentation/input/touchGesture.js';
 import { Renderer } from '../../src/application/renderer.js';
 
 describe('screen-space touch direction', () => {
   it.each([
-    [100, 0], [-100, 0], [0, -100], [0, 100],
-    [30, 40], [-30, 40], [30, -40], [-30, -40],
+    [100, 0],
+    [-100, 0],
+    [0, -100],
+    [0, 100],
+    [30, 40],
+    [-30, 40],
+    [30, -40],
+    [-30, -40],
   ])('projects displacement (%i, %i) back in the same visual direction', (dx, dy) => {
     const direction = screenDeltaToWorldDirection(dx, dy);
     const renderer = new Renderer({ getContext: () => ({}) });

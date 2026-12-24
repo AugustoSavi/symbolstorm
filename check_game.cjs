@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
   // Capture console errors
   const errors = [];
-  page.on('console', msg => {
+  page.on('console', (msg) => {
     if (msg.type() === 'error' || msg.type() === 'warning') {
       errors.push(msg.text());
     }
@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
     // sample center and player position area
-    const centerImg = ctx.getImageData(canvas.width/2, canvas.height/2, 1, 1).data;
+    const centerImg = ctx.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data;
     return { width: canvas.width, height: canvas.height, centerPixel: centerImg };
   });
 
@@ -44,7 +44,9 @@ const { chromium } = require('playwright');
     try {
       // main.js doesn't expose game globally. But we can look at canvas content count.
       return { hudText: document.getElementById('hud')?.textContent };
-    } catch(e) { return { error: e.message }; }
+    } catch (e) {
+      return { error: e.message };
+    }
   });
   console.log('HUD:', gameState);
 

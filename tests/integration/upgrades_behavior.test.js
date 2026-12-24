@@ -5,10 +5,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { GameEngine, FIXED_TIMESTEP_SECONDS } from '../../src/application/game/Game.js';
-import {
-  CharacterArchetype,
-  createEnemy,
-} from '../../src/domain/character/Character.js';
+import { CharacterArchetype, createEnemy } from '../../src/domain/character/Character.js';
 import { createGlyph } from '../../src/domain/glyph/index.js';
 import { UPGRADE_CATALOG } from '../../src/domain/progression/Progression.js';
 import { RandomProviderImpl } from '../../src/infrastructure/random/RandomProvider.js';
@@ -23,7 +20,11 @@ function createGame(seed = 'upgrades-behavior') {
   return game;
 }
 
-function makeEnemy(game, id, { offset = 2, hp = 1000, maxHp = hp, archetype = CharacterArchetype.SWARM } = {}) {
+function makeEnemy(
+  game,
+  id,
+  { offset = 2, hp = 1000, maxHp = hp, archetype = CharacterArchetype.SWARM } = {},
+) {
   const enemy = createEnemy({
     id,
     glyph: createGlyph({ symbol: '.', baseWeight: 1, visualDensity: 1 }),
@@ -57,7 +58,12 @@ function fireOnce(game, enemies) {
   game.updateWeapons(0);
 }
 
-function hitDamage({ upgradeId = null, archetype = CharacterArchetype.SWARM, hpRatio = 1, seed = 'damage-compare' } = {}) {
+function hitDamage({
+  upgradeId = null,
+  archetype = CharacterArchetype.SWARM,
+  hpRatio = 1,
+  seed = 'damage-compare',
+} = {}) {
   const game = createGame(seed);
   if (upgradeId) unlockOnly(game, upgradeId);
   const enemy = makeEnemy(game, 'target', { hp: 1000, maxHp: 1000, archetype });
@@ -84,9 +90,21 @@ function contactSetup(seed = 'contact') {
 describe('expanded upgrade catalog', () => {
   it('contains 15 additional upgrades with unique ids, descriptions, and stack caps', () => {
     const expectedNew = [
-      'range-up', 'double-hit', 'crit-chance', 'crit-damage', 'lifesteal',
-      'armor', 'regen', 'execute', 'first-strike', 'giant-slayer',
-      'swarm-slayer', 'xp-gain', 'thorns', 'dodge', 'bloodlust',
+      'range-up',
+      'double-hit',
+      'crit-chance',
+      'crit-damage',
+      'lifesteal',
+      'armor',
+      'regen',
+      'execute',
+      'first-strike',
+      'giant-slayer',
+      'swarm-slayer',
+      'xp-gain',
+      'thorns',
+      'dodge',
+      'bloodlust',
     ];
     expect(UPGRADE_CATALOG).toHaveLength(19);
     expect(new Set(UPGRADE_CATALOG.map((def) => def.id)).size).toBe(UPGRADE_CATALOG.length);
@@ -144,14 +162,32 @@ describe('new upgrade gameplay effects', () => {
 
   it('First Strike, Execute, Giant Slayer and Swarm Slayer modify damage by condition', () => {
     const base = hitDamage({ seed: 'damage-conditions' });
-    expect(hitDamage({ upgradeId: 'first-strike', seed: 'damage-conditions' })).toBeGreaterThan(base);
+    expect(hitDamage({ upgradeId: 'first-strike', seed: 'damage-conditions' })).toBeGreaterThan(
+      base,
+    );
     const executeBase = hitDamage({ hpRatio: 0.2, seed: 'damage-conditions' });
-    expect(hitDamage({ upgradeId: 'execute', hpRatio: 0.2, seed: 'damage-conditions' })).toBeGreaterThan(executeBase);
+    expect(
+      hitDamage({ upgradeId: 'execute', hpRatio: 0.2, seed: 'damage-conditions' }),
+    ).toBeGreaterThan(executeBase);
     const tankBase = hitDamage({ archetype: CharacterArchetype.TANK, seed: 'damage-conditions' });
-    expect(hitDamage({ upgradeId: 'giant-slayer', archetype: CharacterArchetype.TANK, seed: 'damage-conditions' })).toBeGreaterThan(tankBase);
-    expect(hitDamage({ upgradeId: 'swarm-slayer', seed: 'damage-conditions' })).toBeGreaterThan(base);
+    expect(
+      hitDamage({
+        upgradeId: 'giant-slayer',
+        archetype: CharacterArchetype.TANK,
+        seed: 'damage-conditions',
+      }),
+    ).toBeGreaterThan(tankBase);
+    expect(hitDamage({ upgradeId: 'swarm-slayer', seed: 'damage-conditions' })).toBeGreaterThan(
+      base,
+    );
     // Non-matching archetype does not get the slayer bonus.
-    expect(hitDamage({ upgradeId: 'swarm-slayer', archetype: CharacterArchetype.TANK, seed: 'damage-conditions' })).toBe(tankBase);
+    expect(
+      hitDamage({
+        upgradeId: 'swarm-slayer',
+        archetype: CharacterArchetype.TANK,
+        seed: 'damage-conditions',
+      }),
+    ).toBe(tankBase);
   });
 
   it('Life Steal heals on every hit, Regen heals over time, and Bloodlust heals on kills', () => {

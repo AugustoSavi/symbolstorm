@@ -260,7 +260,11 @@ describe('Terrain effects', () => {
     floorGame.updatePlayer(0.5);
     const floorDistance = floorGame.player.x - startX;
 
-    waterGame.world.setTerrain(Math.floor(waterGame.player.x), Math.floor(waterGame.player.y), TerrainType.WATER);
+    waterGame.world.setTerrain(
+      Math.floor(waterGame.player.x),
+      Math.floor(waterGame.player.y),
+      TerrainType.WATER,
+    );
     const waterStart = waterGame.player.x;
     waterGame.updatePlayer(0.5);
     const waterDistance = waterGame.player.x - waterStart;

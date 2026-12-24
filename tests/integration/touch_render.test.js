@@ -9,7 +9,15 @@ describe('gesture, simulation and rendering integration', () => {
     const game = new GameEngine({ random: new RandomProviderImpl('touch-render') });
     game.startRun({ seed: 'touch-render' });
     game.selectStartingWeapon(game.generateStartingWeaponOptions()[0]);
-    const context = { scale: vi.fn(), clearRect: vi.fn(), fillText: vi.fn(), fillRect: vi.fn(), beginPath: vi.fn(), arc: vi.fn(), stroke: vi.fn() };
+    const context = {
+      scale: vi.fn(),
+      clearRect: vi.fn(),
+      fillText: vi.fn(),
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      stroke: vi.fn(),
+    };
     const canvas = { style: {}, getContext: () => context };
     const renderer = new Renderer(canvas);
     renderer.setup(320, 568, 2);
