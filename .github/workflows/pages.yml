@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -41,9 +42,13 @@ jobs:
       - name: Unit and integration tests with coverage thresholds
         run: npm run test:coverage
 
-      - name: Build (with Vite base path for GitHub Pages)
+      - name: Configure GitHub Pages (obtains base path)
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build (with Vite base path from Pages config)
         env:
-          VITE_BASE_PATH: /symbolstorm/
+          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: npm run build
 
       - name: Install Playwright Chromium
@@ -73,6 +78,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload Pages artifact
+        if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -80,6 +86,7 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
