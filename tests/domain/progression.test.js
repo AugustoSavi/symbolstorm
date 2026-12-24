@@ -3,7 +3,11 @@
  * Progression domain tests — deterministic, no browser dependencies.
  */
 import { describe, it, expect } from 'vitest';
-import { ProgressionState, xpForLevel, generateUpgradeOffers } from '../../src/domain/progression/Progression.js';
+import {
+  ProgressionState,
+  xpForLevel,
+  generateUpgradeOffers,
+} from '../../src/domain/progression/Progression.js';
 
 describe('Progression Domain', () => {
   describe('xpForLevel', () => {

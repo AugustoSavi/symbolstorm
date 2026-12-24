@@ -137,24 +137,57 @@ describe('Character Domain', () => {
   describe('calculateEnemyIntent', () => {
     it('swarm moves toward player when far', () => {
       const glyph = createGlyph({ symbol: '.', baseWeight: 1, visualDensity: 1 });
-      const player = createPlayer({ id: 'p', glyph: createGlyph({ symbol: '@', baseWeight: 1, visualDensity: 1 }), x: 10, y: 0 });
-      const enemy = createEnemy({ id: 'e', glyph, archetype: CharacterArchetype.SWARM, x: 0, y: 0 });
+      const player = createPlayer({
+        id: 'p',
+        glyph: createGlyph({ symbol: '@', baseWeight: 1, visualDensity: 1 }),
+        x: 10,
+        y: 0,
+      });
+      const enemy = createEnemy({
+        id: 'e',
+        glyph,
+        archetype: CharacterArchetype.SWARM,
+        x: 0,
+        y: 0,
+      });
       const intent = calculateEnemyIntent(enemy, player);
       expect(intent.x).toBeCloseTo(1, 2);
     });
 
     it('shooter keeps distance when too close', () => {
       const glyph = createGlyph({ symbol: '*', baseWeight: 5, visualDensity: 5 });
-      const player = createPlayer({ id: 'p', glyph: createGlyph({ symbol: '@', baseWeight: 1, visualDensity: 1 }), x: 2, y: 0 });
-      const enemy = createEnemy({ id: 'e', glyph, archetype: CharacterArchetype.SHOOTER, x: 0, y: 0 });
+      const player = createPlayer({
+        id: 'p',
+        glyph: createGlyph({ symbol: '@', baseWeight: 1, visualDensity: 1 }),
+        x: 2,
+        y: 0,
+      });
+      const enemy = createEnemy({
+        id: 'e',
+        glyph,
+        archetype: CharacterArchetype.SHOOTER,
+        x: 0,
+        y: 0,
+      });
       const intent = calculateEnemyIntent(enemy, player);
       expect(intent.x).toBeCloseTo(-1, 2); // move away
     });
 
     it('shooter approaches when too far', () => {
       const glyph = createGlyph({ symbol: '*', baseWeight: 5, visualDensity: 5 });
-      const player = createPlayer({ id: 'p', glyph: createGlyph({ symbol: '@', baseWeight: 1, visualDensity: 1 }), x: 15, y: 0 });
-      const enemy = createEnemy({ id: 'e', glyph, archetype: CharacterArchetype.SHOOTER, x: 0, y: 0 });
+      const player = createPlayer({
+        id: 'p',
+        glyph: createGlyph({ symbol: '@', baseWeight: 1, visualDensity: 1 }),
+        x: 15,
+        y: 0,
+      });
+      const enemy = createEnemy({
+        id: 'e',
+        glyph,
+        archetype: CharacterArchetype.SHOOTER,
+        x: 0,
+        y: 0,
+      });
       const intent = calculateEnemyIntent(enemy, player);
       expect(intent.x).toBeCloseTo(1, 2); // approach
     });

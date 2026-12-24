@@ -133,9 +133,9 @@ describe('Elite and boss telegraphed attacks', () => {
     game.updateEnemyAbilities(elite);
     expect(elite.specialTelegraphUntil).toBeCloseTo(3, 5);
     expect(game.player.hp).toBe(hpBefore);
-    expect(game.attackEffects.some((effect) => effect.color === '#ffeb3b' && effect.radius === 3)).toBe(
-      true,
-    );
+    expect(
+      game.attackEffects.some((effect) => effect.color === '#ffeb3b' && effect.radius === 3),
+    ).toBe(true);
 
     game.time = 3;
     game.updateEnemyAbilities(elite);

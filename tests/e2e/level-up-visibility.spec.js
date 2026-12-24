@@ -15,7 +15,9 @@ for (const screen of screens) {
       // Award XP via the real progression API; combat awards are covered by integration tests.
       await page.evaluate(async () => {
         const source = await (await fetch('/src/main.js')).text();
-        const moduleUrl = source.match(/import\s*\{\s*GameEngine[^}]*\}\s*from\s*["']([^"']+)["']/)?.[1];
+        const moduleUrl = source.match(
+          /import\s*\{\s*GameEngine[^}]*\}\s*from\s*["']([^"']+)["']/,
+        )?.[1];
         if (!moduleUrl) throw new Error('Cannot find GameEngine import in the Vite entry');
         const { GameEngine } = await import(moduleUrl);
         const update = GameEngine.prototype.update;
@@ -39,10 +41,12 @@ for (const screen of screens) {
           const css = getComputedStyle(element);
           const rgba = (value) => value.match(/[\d.]+/g).map(Number);
           const luminance = (color) => {
-            const channels = rgba(color).slice(0, 3).map((channel) => {
-              const c = channel / 255;
-              return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-            });
+            const channels = rgba(color)
+              .slice(0, 3)
+              .map((channel) => {
+                const c = channel / 255;
+                return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+              });
             return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
           };
           const fg = luminance(css.color);

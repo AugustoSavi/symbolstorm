@@ -18,13 +18,27 @@ describe('Weapon Domain', () => {
 
   describe('Weapon class', () => {
     it('starts with lastAttackTime null and can attack immediately', () => {
-      const w = new Weapon({ id: 'w1', name: 'Test', glyph, baseDamage: 5, cooldown: 1.0, category: WeaponCategory.PROJECTILE });
+      const w = new Weapon({
+        id: 'w1',
+        name: 'Test',
+        glyph,
+        baseDamage: 5,
+        cooldown: 1.0,
+        category: WeaponCategory.PROJECTILE,
+      });
       expect(w.lastAttackTime).toBeNull();
       expect(w.canAttack(0)).toBe(true);
     });
 
     it('tryAttack returns intent and updates lastAttackTime', () => {
-      const w = new Weapon({ id: 'w1', name: 'Test', glyph, baseDamage: 5, cooldown: 1.0, category: WeaponCategory.PROJECTILE });
+      const w = new Weapon({
+        id: 'w1',
+        name: 'Test',
+        glyph,
+        baseDamage: 5,
+        cooldown: 1.0,
+        category: WeaponCategory.PROJECTILE,
+      });
       const intent = w.tryAttack(10);
       expect(intent).not.toBeNull();
       expect(intent.kind).toBe(WeaponCategory.PROJECTILE);
@@ -34,7 +48,14 @@ describe('Weapon Domain', () => {
     });
 
     it('respects cooldown', () => {
-      const w = new Weapon({ id: 'w1', name: 'Test', glyph, baseDamage: 5, cooldown: 1.0, category: WeaponCategory.PROJECTILE });
+      const w = new Weapon({
+        id: 'w1',
+        name: 'Test',
+        glyph,
+        baseDamage: 5,
+        cooldown: 1.0,
+        category: WeaponCategory.PROJECTILE,
+      });
       w.tryAttack(10);
       const intent = w.tryAttack(10.5);
       expect(intent).toBeNull();
@@ -45,7 +66,14 @@ describe('Weapon Domain', () => {
 
   describe('createWeapon / createWeaponFromDef', () => {
     it('creates a weapon from config', () => {
-      const w = createWeapon({ id: 'w1', name: 'Test', glyph, baseDamage: 7, cooldown: 0.5, category: WeaponCategory.MELEE });
+      const w = createWeapon({
+        id: 'w1',
+        name: 'Test',
+        glyph,
+        baseDamage: 7,
+        cooldown: 0.5,
+        category: WeaponCategory.MELEE,
+      });
       expect(w.baseDamage).toBe(7);
       expect(w.cooldown).toBe(0.5);
       expect(w.category).toBe(WeaponCategory.MELEE);
@@ -116,7 +144,14 @@ describe('Weapon Domain', () => {
   describe('getEffectiveWeight', () => {
     it('delegates to Glyph policy', () => {
       const heavy = createGlyph({ symbol: '#', baseWeight: 8, visualDensity: 8 });
-      const w = new Weapon({ id: 'w', name: 'Test', glyph: heavy, baseDamage: 0, cooldown: 1, category: WeaponCategory.MELEE });
+      const w = new Weapon({
+        id: 'w',
+        name: 'Test',
+        glyph: heavy,
+        baseDamage: 0,
+        cooldown: 1,
+        category: WeaponCategory.MELEE,
+      });
       expect(w.getEffectiveWeight()).toBe(16);
     });
   });

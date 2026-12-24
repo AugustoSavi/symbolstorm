@@ -219,8 +219,8 @@ describe('Procedural world events', () => {
     expect(game.triggerWorldEvent('data-collapse')).toBe(true);
     expect(countWalls()).toBeGreaterThan(wallsBefore);
     // Player spawn remains traversable.
-    expect(
-      game.world.isTraversable(Math.floor(game.player.x), Math.floor(game.player.y)),
-    ).toBe(true);
+    expect(game.world.isTraversable(Math.floor(game.player.x), Math.floor(game.player.y))).toBe(
+      true,
+    );
   });
 });

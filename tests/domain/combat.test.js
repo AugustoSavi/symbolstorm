@@ -10,7 +10,11 @@ import {
   resolveProjectileHit,
 } from '../../src/domain/combat/Combat.js';
 import { createGlyph } from '../../src/domain/glyph/index.js';
-import { createEnemy, createPlayer, CharacterArchetype } from '../../src/domain/character/Character.js';
+import {
+  createEnemy,
+  createPlayer,
+  CharacterArchetype,
+} from '../../src/domain/character/Character.js';
 
 function makeTarget(id = 't', hp = 100, maxHp = 100, archetype = CharacterArchetype.SWARM) {
   const glyph = createGlyph({ symbol: '.', baseWeight: 1, visualDensity: 1 });
@@ -23,7 +27,10 @@ function makeTarget(id = 't', hp = 100, maxHp = 100, archetype = CharacterArchet
 describe('Combat Domain', () => {
   describe('resolveAttack', () => {
     it('applies damage and emits DamageApplied event', () => {
-      const attacker = { id: 'a', getDerivedStats: () => ({ knockbackResistance: 1, collisionImpact: 1 }) };
+      const attacker = {
+        id: 'a',
+        getDerivedStats: () => ({ knockbackResistance: 1, collisionImpact: 1 }),
+      };
       const target = makeTarget();
       const { events, target: t } = resolveAttack({ attacker, target, amount: 10 });
       // mitigation = 1/(1+1.2*0.1)≈0.893; finalDamage=Math.round(10*0.893)=9
@@ -33,7 +40,10 @@ describe('Combat Domain', () => {
     });
 
     it('emits CharacterDefeated when target dies', () => {
-      const attacker = { id: 'a', getDerivedStats: () => ({ knockbackResistance: 1, collisionImpact: 1 }) };
+      const attacker = {
+        id: 'a',
+        getDerivedStats: () => ({ knockbackResistance: 1, collisionImpact: 1 }),
+      };
       const target = makeTarget('t', 5, 100);
       const { events, target: t } = resolveAttack({ attacker, target, amount: 10 });
       expect(t.hp).toBe(0);
@@ -41,7 +51,10 @@ describe('Combat Domain', () => {
     });
 
     it('applies knockback reduced by target resistance', () => {
-      const attacker = { id: 'a', getDerivedStats: () => ({ knockbackResistance: 1, collisionImpact: 1 }) };
+      const attacker = {
+        id: 'a',
+        getDerivedStats: () => ({ knockbackResistance: 1, collisionImpact: 1 }),
+      };
       const target = makeTarget();
       const { events } = resolveAttack({ attacker, target, amount: 1, knockback: 10 });
       // target has weight 2 -> knockbackResistance = 1.2 -> capped at 1 -> no knockback

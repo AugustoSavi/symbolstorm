@@ -1,16 +1,53 @@
-import { test, expect, startRun, observeCanvas, currentFrame, expectMoving, expectStopped } from './helpers.js';
+import {
+  test,
+  expect,
+  startRun,
+  observeCanvas,
+  currentFrame,
+  expectMoving,
+  expectStopped,
+} from './helpers.js';
 
 const screens = [
-  { name: 'desktop', viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false },
-  { name: 'tablet portrait', viewport: { width: 768, height: 1024 }, deviceScaleFactor: 2, hasTouch: true },
-  { name: 'tablet landscape', viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2, hasTouch: true },
-  { name: 'mobile portrait', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true },
-  { name: 'mobile landscape', viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true },
+  {
+    name: 'desktop',
+    viewport: { width: 1280, height: 720 },
+    deviceScaleFactor: 1,
+    hasTouch: false,
+  },
+  {
+    name: 'tablet portrait',
+    viewport: { width: 768, height: 1024 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+  },
+  {
+    name: 'tablet landscape',
+    viewport: { width: 1024, height: 768 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+  },
+  {
+    name: 'mobile portrait',
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    hasTouch: true,
+  },
+  {
+    name: 'mobile landscape',
+    viewport: { width: 844, height: 390 },
+    deviceScaleFactor: 3,
+    hasTouch: true,
+  },
 ];
 
 for (const screen of screens) {
   test.describe(screen.name, () => {
-    test.use({ viewport: screen.viewport, deviceScaleFactor: screen.deviceScaleFactor, hasTouch: screen.hasTouch });
+    test.use({
+      viewport: screen.viewport,
+      deviceScaleFactor: screen.deviceScaleFactor,
+      hasTouch: screen.hasTouch,
+    });
 
     test('stats modal is above menu, closes, and does not duplicate', async ({ page }) => {
       await page.goto('/');
@@ -24,7 +61,11 @@ for (const screen of screens) {
         await expect(modal.locator('table')).toContainText('HP');
         await expect(modal.locator('table')).toContainText('Speed');
         await expect(modal.locator('table')).toContainText('Damage');
-        expect(await page.evaluate(() => Boolean(document.elementFromPoint(5, 5)?.closest('#enemy-stats-modal')))).toBe(true);
+        expect(
+          await page.evaluate(() =>
+            Boolean(document.elementFromPoint(5, 5)?.closest('#enemy-stats-modal')),
+          ),
+        ).toBe(true);
         // Close before reopening: a real pointer must not click through the overlay.
         await page.locator('#close-stats').click();
         await expect(page.locator('#enemy-stats-modal')).toHaveCount(0);
@@ -32,7 +73,9 @@ for (const screen of screens) {
       }
     });
 
-    test('weapon selection starts a rendered game and reports selected weapon in HUD', async ({ page }) => {
+    test('weapon selection starts a rendered game and reports selected weapon in HUD', async ({
+      page,
+    }) => {
       await observeCanvas(page);
       const weapon = await startRun(page);
       await expect(page.locator('#main-menu')).toBeHidden();
@@ -65,7 +108,8 @@ for (const screen of screens) {
         const pixels = ctx.getImageData(x, y, w, h).data;
         let count = 0;
         for (let i = 0; i < pixels.length; i += 4) {
-          if (pixels[i] > 200 && pixels[i + 1] > 200 && pixels[i + 2] > 200 && pixels[i + 3] > 0) count++;
+          if (pixels[i] > 200 && pixels[i + 1] > 200 && pixels[i + 2] > 200 && pixels[i + 3] > 0)
+            count++;
         }
         return count;
       }, frame);
@@ -102,7 +146,9 @@ for (const screen of screens) {
 test.describe('level-up integration', () => {
   test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false });
 
-  test('an XP award opens an upgrade choice and play resumes after selecting it', async ({ page }) => {
+  test('an XP award opens an upgrade choice and play resumes after selecting it', async ({
+    page,
+  }) => {
     await page.clock.install();
     await observeCanvas(page);
     await startRun(page, { strongest: true, freeze: true });
@@ -111,7 +157,9 @@ test.describe('level-up integration', () => {
     await page.evaluate(async () => {
       // Reuse the URL in Vite's transformed entry, including its HMR cache-buster.
       const source = await (await fetch('/src/main.js')).text();
-      const moduleUrl = source.match(/import\s*\{\s*GameEngine[^}]*\}\s*from\s*["']([^"']+)["']/)?.[1];
+      const moduleUrl = source.match(
+        /import\s*\{\s*GameEngine[^}]*\}\s*from\s*["']([^"']+)["']/,
+      )?.[1];
       if (!moduleUrl) throw new Error('Cannot find GameEngine import in the Vite entry');
       const { GameEngine } = await import(moduleUrl);
       const update = GameEngine.prototype.update;
@@ -146,7 +194,9 @@ test.describe('level-up integration', () => {
 test.describe('keyboard movement', () => {
   test.use({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false });
 
-  test('WASD moves the world relative to the centered player and keyup stops it', async ({ page }) => {
+  test('WASD moves the world relative to the centered player and keyup stops it', async ({
+    page,
+  }) => {
     await page.clock.install();
     await observeCanvas(page);
     await startRun(page, { strongest: true, freeze: true });
@@ -172,9 +222,16 @@ test.describe('keyboard movement', () => {
 
 for (const screen of screens.filter((entry) => entry.name.startsWith('mobile'))) {
   test.describe(`touch movement: ${screen.name}`, () => {
-    test.use({ viewport: screen.viewport, deviceScaleFactor: screen.deviceScaleFactor, hasTouch: true });
+    test.use({
+      viewport: screen.viewport,
+      deviceScaleFactor: screen.deviceScaleFactor,
+      hasTouch: true,
+    });
 
-    test('trusted touchstart/move/end moves and then stops the player', async ({ page, context }) => {
+    test('trusted touchstart/move/end moves and then stops the player', async ({
+      page,
+      context,
+    }) => {
       await page.clock.install();
       await observeCanvas(page);
       await startRun(page, { strongest: true, freeze: true });
@@ -183,18 +240,27 @@ for (const screen of screens.filter((entry) => entry.name.startsWith('mobile')))
       const box = await page.locator('#game-canvas').boundingBox();
       const x = box.x + box.width / 2;
       const y = box.y + box.height / 2;
-      expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, { x, y })).toBe('game-canvas');
+      expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, { x, y })).toBe(
+        'game-canvas',
+      );
       const cdp = await context.newCDPSession(page);
       const before = await currentFrame(page);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
       try {
-        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + 80, y }] });
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: x + 80, y }],
+        });
         await expectMoving(page, before, { x: -1, y: 0 });
       } finally {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         await cdp.detach();
       }
-      expect(await page.evaluate(() => window.__trustedTouchEvents)).toEqual(['touchstart', 'touchmove', 'touchend']);
+      expect(await page.evaluate(() => window.__trustedTouchEvents)).toEqual([
+        'touchstart',
+        'touchmove',
+        'touchend',
+      ]);
       await expectStopped(page);
     });
   });
