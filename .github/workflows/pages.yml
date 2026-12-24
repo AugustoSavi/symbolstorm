@@ -41,7 +41,9 @@ jobs:
       - name: Unit and integration tests with coverage thresholds
         run: npm run test:coverage
 
-      - name: Build
+      - name: Build (with Vite base path for GitHub Pages)
+        env:
+          VITE_BASE_PATH: /symbolstorm/
         run: npm run build
 
       - name: Install Playwright Chromium
