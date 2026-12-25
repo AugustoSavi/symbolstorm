@@ -368,6 +368,21 @@ kbd {
   background: #1976d2;
 }
 
+/* Visually hidden SEO content: present in DOM for crawlers and screen readers
+   without affecting the full-screen game layout. Use clip technique (not display:none)
+   which Google and other engines accept as indexable content. */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 /* ---------------------------------------------------------------------------
    Modal stacking order
    --------------------------------------------------------------------------- */
