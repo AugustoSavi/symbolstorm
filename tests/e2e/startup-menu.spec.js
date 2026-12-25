@@ -35,7 +35,7 @@ test('shows the main menu in one column only after the five-second intro', async
   await expect(menu.getByRole('button', { name: 'Start New Game' })).toBeFocused();
 
   const buttons = menu.getByRole('button');
-  await expect(buttons).toHaveCount(6);
+  await expect(buttons).toHaveCount(7);
   const boxes = await Promise.all((await buttons.all()).map((button) => button.boundingBox()));
   for (let i = 1; i < boxes.length; i++) {
     const previous = boxes[i - 1];
