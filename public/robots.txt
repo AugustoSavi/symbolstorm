@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Disallowed paths
+Disallow: /dist/
+Disallow: /node_modules/
+Disallow: /coverage/
+Disallow: /test-results/
+Disallow: /tests/
+Disallow: /__pycache__/
+Disallow: *.map
+
+Sitemap: https://symbolstorm.online/sitemap.xml

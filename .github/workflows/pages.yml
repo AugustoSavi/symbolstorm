@@ -40,6 +40,12 @@ jobs:
       - name: Unit and integration tests with coverage thresholds
         run: npm run test:coverage
 
+      - name: SEO Generate
+        run: npm run seo:generate
+
+      - name: SEO Validation
+        run: npm run seo:check
+
       - name: Configure GitHub Pages (obtains base path)
         id: pages
         uses: actions/configure-pages@v5

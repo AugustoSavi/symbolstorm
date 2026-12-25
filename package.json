@@ -15,7 +15,9 @@
     "format": "prettier --write \"src/**/*.js\" \"*.{js,json,md}\"",
     "format:check": "prettier --check \"src/**/*.js\" \"*.{js,json,md}\"",
     "ci": "npm run lint && npm run test:coverage && npm run build",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "seo:generate": "node scripts/generate-seo.mjs",
+    "seo:check": "node scripts/validate-seo.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",

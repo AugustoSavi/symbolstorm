@@ -41,6 +41,12 @@ jobs:
       - name: Unit and integration tests with coverage thresholds
         run: npm run test:coverage
 
+      - name: SEO Generate
+        run: npm run seo:generate
+
+      - name: SEO Validation
+        run: npm run seo:check
+
       - name: Build
         run: npm run build
 
