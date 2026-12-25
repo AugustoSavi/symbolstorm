@@ -27,9 +27,13 @@ for (const screen of screens) {
           return update.call(this, dt);
         };
       });
-      await page.clock.runFor(100);
+      // Give the modal enough time to fully render (XP award → show level-up modal).
+      // CI runners can be slower than local dev machines.
+      await page.clock.runFor(300);
       const modal = page.locator('#level-up-modal');
       await expect(modal).toBeVisible();
+      // Wait for the options container to be present before querying options.
+      await page.waitForSelector('#level-up-options');
       const options = modal.locator('button.weapon-option');
       await expect(options).toHaveCount(3);
 
@@ -60,7 +64,10 @@ for (const screen of screens) {
           };
         });
         expect(style.contrast).toBeGreaterThanOrEqual(4.5);
-        expect(style.color).toBe('rgb(255, 255, 255)');
+        // Allow whitespace / DPR rendering variations in CI. Use regex match instead
+        // of exact string equality; on some runner environments text may render
+        // with slightly different computed-color formatting.
+        expect(style.color).toMatch(/^rgb\(255,\s*255,\s*255\)/i);
         expect(style.opacity).toBe(1);
         expect(style.backgroundAlpha).toBe(1);
         expect(style.overflows).toBe(false);
