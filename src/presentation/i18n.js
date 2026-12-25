@@ -1,15 +1,18 @@
 /**
  * i18n helper for Symbolstorm
  * - init()                         → inicializa a língua (usa localStorage ou 'en' padrão)
- * - setLang(lang)                  → troca a língua e persiste em localStorage
+ * - setLang(lang)                  → carrega traduções (se necessário), troca a língua e persiste em localStorage
  * - t(key)                         → retorna a string traduzida (suporta chaves hierárquicas)
  * - getCurrentLang()               → retorna código da língua atual (ex.: "en", "pt")
  */
 let currentLang = 'en';
-const translations = { en: {} };
+const translations = {};
 
 /** Carrega o JSON da língua indicada via fetch (navegador compatível) */
-async function loadTranslations(lang) {
+export async function loadTranslations(lang) {
+  if (translations[lang]) {
+    return;
+  }
   try {
     const response = await fetch(`/locales/${lang}.json`);
     if (!response.ok) {
@@ -25,17 +28,14 @@ async function loadTranslations(lang) {
 /** Inicializa o idioma (usa o salvo no localStorage ou 'en' padrão) */
 export async function init() {
   const saved = localStorage.getItem('symbolstorm-lang');
-  const lang = saved ? saved : 'en';
+  const lang = saved && ['en', 'pt'].includes(saved) ? saved : 'en';
   await loadTranslations(lang);
-  setLang(lang); // define a língua no contexto atual
+  currentLang = lang;
 }
 
-/** Define a língua e persiste em localStorage */
-export function setLang(lang) {
-  if (!translations[lang]) {
-    console.warn(`🔴  Idioma "${lang}" ainda não carregado`);
-    return;
-  }
+/** Define a língua, carrega as traduções se necessário e persiste em localStorage */
+export async function setLang(lang) {
+  await loadTranslations(lang);
   currentLang = lang;
   localStorage.setItem('symbolstorm-lang', lang);
 }

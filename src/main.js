@@ -26,7 +26,7 @@ import {
 } from './presentation/input/gamepadInput.js';
 import { MetaStorage } from './infrastructure/persistence/MetaStorage.js';
 import { MetaProgressionService } from './application/progression/MetaProgressionService.js';
-import { init as i18nInit, setLang as i18nSetLang, t as i18nT } from './i18n.js';
+import { init as i18nInit, setLang as i18nSetLang, t as i18nT } from './presentation/i18n.js';
 import { SettingsStorage } from './infrastructure/persistence/SettingsStorage.js';
 import { ControlsStorage } from './infrastructure/persistence/ControlsStorage.js';
 import { AudioAdapter } from './infrastructure/audio/AudioAdapter.js';
@@ -64,13 +64,6 @@ game.startRun({
   unlockedWeapons: metaService.state.unlockedWeapons,
   unlockedFusions: metaService.state.unlockedFusions,
 });
-
-// ---------------------------------------------------------------------------
-// i18n initialization (loads saved language or defaults to English)
-// ---------------------------------------------------------------------------
-
-i18nInit();
-i18nSetLang(localStorage.getItem('symbolstorm-lang') || 'en');
 
 // ---------------------------------------------------------------------------
 // Rendering / DOM bootstrap
@@ -360,9 +353,9 @@ function toggleLanguageOptions() {
   langOptions.style.display = isVisible ? 'none' : 'block';
 }
 
-/** Set the language and update all UI text */
-function setLanguage(lang) {
-  i18nSetLang(lang);
+/** Set the language, load translations for that language, and update all UI text */
+async function setLanguage(lang) {
+  await i18nSetLang(lang);
   applyTranslations();
   toggleLanguageOptions();
 }
