@@ -1,0 +1,31 @@
+{
+  "title": "Symbolstorm - Roguelite gratuito com glifos ASCII & Unicode",
+  "description": "Jogue Symbolstorm, um roguelite de sobrevivência isométrica gratuito no navegador com glifos coloridos ASCII e Unicode, armas automáticas e construções que evoluem.",
+  "startRun": "Iniciar Nova Partida",
+  "pause": "Pausar",
+  "gameOver": "Game Over",
+  "levelUp": "Subir de Nível!",
+  "fusion": "Fusão de Glifos",
+  "noWeaponSelected": "Selecione uma arma inicial",
+  "dash": "Dash (Shift)",
+  "special": "Habilidade Especial (Space)",
+  "interact": "Interagir (E)",
+  "hud": {
+    "hp": "HP",
+    "xp": "XP",
+    "energy": "EN"
+  },
+  "menu": {
+    "character": "Personagem",
+    "biome": "Círculo / Mapa",
+    "difficulty": "Dificuldade",
+    "start": "Iniciar Nova Partida",
+    "stats": "Ver Estatísticas de Inimigos",
+    "progression": "Progressão Permanente",
+    "controls": "Controles & Botões",
+    "settings": "Configurações",
+    "remap": "Remapear Controles",
+    "close": "Fechar",
+    "language": "Idioma"
+  }
+}

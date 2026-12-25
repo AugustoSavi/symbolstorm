@@ -26,6 +26,7 @@ import {
 } from './presentation/input/gamepadInput.js';
 import { MetaStorage } from './infrastructure/persistence/MetaStorage.js';
 import { MetaProgressionService } from './application/progression/MetaProgressionService.js';
+import { init as i18nInit, setLang as i18nSetLang, t as i18nT } from './i18n.js';
 import { SettingsStorage } from './infrastructure/persistence/SettingsStorage.js';
 import { ControlsStorage } from './infrastructure/persistence/ControlsStorage.js';
 import { AudioAdapter } from './infrastructure/audio/AudioAdapter.js';
@@ -65,6 +66,13 @@ game.startRun({
 });
 
 // ---------------------------------------------------------------------------
+// i18n initialization (loads saved language or defaults to English)
+// ---------------------------------------------------------------------------
+
+i18nInit();
+i18nSetLang(localStorage.getItem('symbolstorm-lang') || 'en');
+
+// ---------------------------------------------------------------------------
 // Rendering / DOM bootstrap
 // ---------------------------------------------------------------------------
 
@@ -93,6 +101,7 @@ const mainStatsBtn = document.getElementById('main-stats');
 const mainControlsBtn = document.getElementById('main-controls');
 const mainSettingsBtn = document.getElementById('main-settings');
 const mainMetaBtn = document.getElementById('main-meta');
+const languageToggleBtn = document.getElementById('language-toggle');
 const mainCharacterSelect = document.getElementById('main-character');
 const mainBiomeSelect = document.getElementById('main-biome');
 const mainDifficultySelect = document.getElementById('main-difficulty');
@@ -326,6 +335,45 @@ function closeAllTransientModals() {
   document.getElementById('enemy-stats-modal')?.remove();
 }
 
+/**
+ * Update all main-menu UI strings with translations from i18n.
+ * Uses fallback (English) if a key is missing.
+ */
+function applyTranslations() {
+  mainStartBtn.textContent = i18nT('menu.start');
+  mainStatsBtn.textContent = i18nT('menu.stats');
+  mainMetaBtn.textContent = i18nT('menu.progression');
+  mainControlsBtn.textContent = i18nT('menu.controls');
+  mainRemapBtn.textContent = i18nT('menu.remap');
+  mainSettingsBtn.textContent = i18nT('menu.settings');
+
+  // Language label on the toggle button
+  const langToggle = document.getElementById('language-toggle');
+  if (langToggle) langToggle.textContent = i18nT('menu.language');
+}
+
+/** Toggle the visibility of the language options panel. */
+function toggleLanguageOptions() {
+  const langOptions = document.getElementById('language-options');
+  if (!langOptions) return;
+  const isVisible = langOptions.style.display === 'block';
+  langOptions.style.display = isVisible ? 'none' : 'block';
+}
+
+/** Set the language and update all UI text */
+function setLanguage(lang) {
+  i18nSetLang(lang);
+  applyTranslations();
+  toggleLanguageOptions();
+}
+
+/** Initialize i18n and apply translations after language is loaded */
+(async () => {
+  await i18nInit();
+  i18nSetLang(localStorage.getItem('symbolstorm-lang') || 'en');
+  applyTranslations();
+})();
+
 function showMainMenu() {
   stopLoop();
   resetInput();
@@ -334,6 +382,7 @@ function showMainMenu() {
   selectorStatus.textContent = '';
   refreshMenuOptions();
   updateRunUiVisibility();
+  applyTranslations();
   mainStartBtn.focus({ preventScroll: true });
 }
 
@@ -1724,6 +1773,9 @@ mainControlsBtn.addEventListener('click', openControlsModal);
 mainRemapBtn.addEventListener('click', openKeybindingsModal);
 mainSettingsBtn.addEventListener('click', openSettingsModal);
 mainMetaBtn.addEventListener('click', openMetaModal);
+languageToggleBtn?.addEventListener('click', toggleLanguageOptions);
+document.getElementById('language-en')?.addEventListener('click', () => setLanguage('en'));
+document.getElementById('language-pt')?.addEventListener('click', () => setLanguage('pt'));
 controlsCloseBtn.addEventListener('click', closeControlsModal);
 settingsCloseBtn.addEventListener('click', closeSettingsModal);
 keybindingsCloseBtn.addEventListener('click', closeKeybindingsModal);
