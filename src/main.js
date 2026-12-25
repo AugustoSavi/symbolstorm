@@ -957,7 +957,7 @@ function openPauseModal() {
     const character = game.characterName ?? 'Wanderer';
     const biome = getBiomeName(game.world?.biome);
     const difficulty = game.difficultyConfig?.name ?? 'Normal';
-    pauseSummary.textContent = `Level ${game.progression.level} | Character: ${character} | World: ${biome} | Difficulty: ${difficulty} | Time: ${formatTime(game.time)}`;
+    pauseSummary.textContent = `${i18nT('hud.level')} ${game.progression.level} | ${i18nT('hud.character')} ${character} | ${i18nT('hud.world')} ${biome} | ${i18nT('hud.difficulty')} ${difficulty} | ${i18nT('hud.time')} ${formatTime(game.time)}`;
   }
   pauseModal.style.display = 'flex';
   updateRunUiVisibility();
@@ -1139,11 +1139,11 @@ function showGameOverModal() {
     const character = game.characterName ?? 'Wanderer';
     const biome = getBiomeName(game.world ? game.world.biome : undefined);
     const difficulty = game.difficultyConfig?.name ?? 'Normal';
-    goSummary.textContent = `Character: ${character} | World: ${biome} | Difficulty: ${difficulty} | Time: ${formatTime(game.time)} | Phase: ${game.phase?.name ?? 'Survival'}`;
+    goSummary.textContent = `${i18nT('hud.character')} ${character} | ${i18nT('hud.world')} ${biome} | ${i18nT('hud.difficulty')} ${difficulty} | ${i18nT('hud.time')} ${formatTime(game.time)} | ${i18nT('hud.phase')} ${game.phase?.name ?? i18nT('hud.survival')}`;
   }
   if (goRewards) {
     const rewards = runRewards ?? { fragments: 0, cores: 0, essence: 0, gold: 0 };
-    goRewards.textContent = `Rewards: +${rewards.fragments} Glyph Fragments, +${rewards.cores} Data Cores, +${rewards.essence} Corrupted Essence, +${rewards.gold} Gold (saved to Permanent Progression)`;
+    goRewards.textContent = `${i18nT('hud.rewards')}: +${rewards.fragments} ${i18nT('hud.fragments')}, +${rewards.cores} ${i18nT('hud.cores')}, +${rewards.essence} ${i18nT('hud.essence')}, +${rewards.gold} ${i18nT('hud.gold')} (saved to ${i18nT('menu.progression')})`;
   }
   if (goContactLog) {
     // Show the last 5 enemies that damaged the player:
@@ -1234,7 +1234,7 @@ function updateHud(snapshot, fps) {
   const passives = snapshot.passives ?? [];
   const passiveSummary = passives.length > 0 ? passives.map((p) => p.name).join(', ') : 'none';
   const resources = snapshot.resources ?? {};
-  const text = `Symbolstorm — Level ${game.progression.level.toString().padStart(2, '0')}  |  HP: ${snapshot.player?.hp || 0}  |  XP: ${game.progression.xp}/${getNextLevelXp(game.progression.level)}  |  Kills: ${snapshot.kills}  |  Time: ${formatTime(snapshot.time)}  |  Phase: ${snapshot.phase?.name ?? 'Survival'}  |  Character: ${snapshot.character?.name ?? 'Wanderer'}  |  World: ${snapshot.biome?.name ?? 'Treachery (Cocytus)'}  |  Difficulty: ${snapshot.difficulty?.name ?? 'Normal'}  |  Weight: ${snapshot.player?.weight ?? 0}  |  Energy: ${Math.round(snapshot.energy ?? 0)}/${snapshot.maxEnergy ?? 0}  |  Weapon: ${snapshot.player?.weaponName || 'none'}  |  FPS: ${fps}  |  Dmg: ${derived?.damage ?? 0}  |  CD: ${currentCooldown.toFixed(2)}s  |  Speed: ${derived?.speed ?? 0}  |  Weapons: ${weaponSummary}  |  Passives: ${passiveSummary}  |  Upgrades: ${upgrades.length > 0 ? upgrades.join(', ') : 'none'}  |  Resources: Gold ${resources.gold ?? 0}, Fragments ${resources.fragments ?? 0}, Cores ${resources.cores ?? 0}, Essence ${resources.essence ?? 0}`;
+  const text = `${i18nT('hud.level')} ${game.progression.level.toString().padStart(2, '0')}  |  ${i18nT('hud.hp')} ${snapshot.player?.hp || 0}  |  ${i18nT('hud.xp')} ${game.progression.xp}/${getNextLevelXp(game.progression.level)}  |  ${i18nT('hud.kills')} ${snapshot.kills}  |  ${i18nT('hud.time')} ${formatTime(snapshot.time)}  |  ${i18nT('hud.phase')} ${snapshot.phase?.name ?? i18nT('hud.survival')}  |  ${i18nT('hud.character')} ${snapshot.character?.name ?? 'Wanderer'}  |  ${i18nT('hud.world')} ${snapshot.biome?.name ?? 'Treachery (Cocytus)'}  |  ${i18nT('hud.difficulty')} ${snapshot.difficulty?.name ?? 'Normal'}  |  ${i18nT('hud.weight')} ${snapshot.player?.weight ?? 0}  |  ${i18nT('hud.energy')} ${Math.round(snapshot.energy ?? 0)}/${snapshot.maxEnergy ?? 0}  |  ${i18nT('hud.weapon')} ${snapshot.player?.weaponName || 'none'}  |  ${i18nT('hud.fps')} ${fps}  |  ${i18nT('hud.dmg')} ${derived?.damage ?? 0}  |  ${i18nT('hud.cd')} ${currentCooldown.toFixed(2)}s  |  ${i18nT('hud.speed')} ${derived?.speed ?? 0}  |  ${i18nT('hud.weapons')} ${weaponSummary}  |  ${i18nT('hud.passives')} ${passiveSummary}  |  ${i18nT('hud.upgrades')} ${upgrades.length > 0 ? upgrades.join(', ') : i18nT('hud.upgrades')}  |  ${i18nT('hud.gold')} ${resources.gold ?? 0}, ${i18nT('hud.fragments')} ${resources.fragments ?? 0}, ${i18nT('hud.cores')} ${resources.cores ?? 0}, ${i18nT('hud.essence')} ${resources.essence ?? 0}`;
 
   if (hudText) hudText.textContent = text;
   else hud.textContent = text;
