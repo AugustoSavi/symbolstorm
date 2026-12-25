@@ -1,0 +1,34 @@
+# Symbolstorm - llms.txt
+> Este arquivo é um índice opcional para ferramentas de IA. Não é obrigatório para indexação.
+
+## Descrição
+
+Symbolstorm é um jogo de ação roguelite gratuito jogado diretamente no navegador. Ele representa todo o mundo — jogador, inimigos, armas, projéteis e efeitos — usando glifos coloridos ASCII (7-bit) e Unicode (single grapheme) com renderização isométrica em Canvas 2D.
+
+## Mecânicas
+
+- Sobrevivência contra hordas de inimigos
+- Ataques automáticos de armas (o jogador controla movimento e posicionamento)
+- Sistema de experiência, níveis e upgrades
+- Glyph Fusion (combinação de armas para criar armas evoluídas)
+- Nove círculos de mapa inspirados no Inferno de Dante
+- Elite e chefes com ataques de área telegrafados
+- Música dinâmica: consonante, harmônica com tensão crescente
+- Progressão permanente: Glyph Fragments, Data Cores, Corrupted Essence, e ouro entre runs
+
+## Páginas disponíveis
+
+- /: Página principal com o jogo
+- /guide/: Guia de como jogar
+- /weapons/: Armas, upgrades e Glyph Fusion
+- /circles/: Os nove círculos, mapas e progressão
+- /about/: História, conceito e tecnologias
+- /privacy/: Política de privacidade
+
+## Repositório
+
+https://github.com/AugustoSavi/symbolstorm
+
+## Tecnologias
+
+JavaScript ES Modules, Vite, HTML5 Canvas 2D, Vitest, Playwright

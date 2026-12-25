@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Symbolstorm Weapons - Evolution, Upgrades and Glyph Fusion</title>
+    <link rel="canonical" href="https://symbolstorm.online/weapons/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description"
+      content="Explore Symbolstorm weapons: discover weapon definitions, upgrades, Glyph Fusion recipes, and how to combine matching weapons to create evolved weapons with new patterns." />
+    <link rel="stylesheet" href="/site-pages.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Symbolstorm: Weapons &amp; Evolution</h1>
+      <nav>
+        <ul>
+          <li><a href="https://symbolstorm.online/">Back to Game</a></li>
+          <li><a href="https://symbolstorm.online/guide/">Guide</a></li>
+          <li><a href="https://symbolstorm.online/circles/">Nine Circles</a></li>
+          <li><a href="https://symbolstorm.online/about/">About</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section id="weapon-catalog">
+        <h2>Weapon Catalog</h2>
+        <p>Symbolstorm features a dynamic weapon system where every run starts with three random starting weapon options. Weapons are represented by single graphemes with explicit cell width, and each has a unique symbol, name, damage, cooldown, and category.</p>
+        <h3>Starting Weapons</h3>
+        <p>At the beginning of each run, <code>GameEngine.generateStartingWeaponOptions()</code> returns 3 random weapon options drawn from <code>WEAPON_BASE_DEFS</code> (data-driven catalog), each with a generated glyph, description, damage, cooldown, and category.</p>
+        <ul>
+          <li><strong>Glyph:</strong> Single grapheme symbol representing the weapon (7-bit ASCII or Unicode).</li>
+          <li><strong>Damage:</strong> Base damage value affecting combat effectiveness.</li>
+          <li><strong>Cooldown:</strong> Time between automatic attacks (affects DPS).</li>
+          <li><strong>Category:</strong> Classification of the weapon type.</li>
+        </ul>
+      </section>
+
+      <section id="glyph-fusion">
+        <h2>Glyph Fusion</h2>
+        <p>Glyph Fusion is the core weapon evolution mechanic in Symbolstorm. Combine matching owned weapons to create evolved weapons with new patterns, enhanced damage, and unique visual glyphs.</p>
+        <h3>How Fusion Works</h3>
+        <ol>
+          <li>Own two or more weapons with the same glyph symbol.</li>
+          <li>Open the Glyph Fusion menu (press <kbd>F</kbd> during a run).</li>
+          <li>Select the fusion recipe.</li>
+          <li>The component weapons are consumed, and a new evolved weapon is created.</li>
+        </ol>
+        <ul>
+          <li><strong>Component weapons:</strong> Must have matching glyph symbols.</li>
+          <li><strong>Evolved weapon:</strong> New weapon with enhanced properties.</li>
+          <li><strong>Recipes:</strong> Fusion recipes are discovered through permanent progression and level-up offers.</li>
+        </ul>
+      </section>
+
+      <section id="upgrades">
+        <h3>Level-Up Upgrades</h3>
+        <p>Every few levels, you choose one of three random upgrades. Upgrades can include:</p>
+        <ul>
+          <li>Increased weapon damage.</li>
+          <li>Reduced cooldowns.</li>
+          <li>New attack patterns or glyph effects.</li>
+          <li>Additional passive abilities.</li>
+        </ul>
+      </section>
+
+      <section id="permanent-progression">
+        <h3>Permanent Progression</h3>
+        <p>Between runs, bank Glyph Fragments, Data Cores, Corrupted Essence, and gold to permanently unlock:</p>
+        <ul>
+          <li>New circle maps (Circles 1–8; Circle 9 is free).</li>
+          <li>New characters with unique abilities.</li>
+          <li>New weapons and fusion recipes.</li>
+          <li>New difficulties and game modes.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Symbolstorm — Weapon Evolution &amp; Glyph Fusion</p>
+      <p><a href="https://github.com/AugustoSavi/symbolstorm">GitHub Repository</a></p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "site": {
+    "name": "Symbolstorm",
+    "url": "https://symbolstorm.online",
+    "author": "Augusto Savi",
+    "language": "en"
+  },
+  "pages": [
+    {
+      "path": "/",
+      "title": "Symbolstorm - Free ASCII & Unicode Browser Roguelite",
+      "description": "Play Symbolstorm, a free browser-based isometric survival roguelite featuring colorful ASCII and Unicode glyphs, automatic weapons, evolving builds and nine challenging circles.",
+      "priority": "1.0",
+      "changefreq": "weekly"
+    },
+    {
+      "path": "/guide/",
+      "title": "Symbolstorm Guide - How to Play the Free Browser Roguelite",
+      "description": "Learn how to play Symbolstorm: a complete guide covering gameplay basics, movement, combat, weapon evolution, glyph fusion, the nine circles, and permanent progression.",
+      "priority": "0.8",
+      "changefreq": "weekly"
+    },
+    {
+      "path": "/weapons/",
+      "title": "Symbolstorm Weapons - Evolution, Upgrades and Glyph Fusion",
+      "description": "Explore Symbolstorm weapons: discover weapon definitions, upgrades, Glyph Fusion recipes, and how to combine matching weapons to create evolved weapons with new patterns.",
+      "priority": "0.8",
+      "changefreq": "weekly"
+    },
+    {
+      "path": "/circles/",
+      "title": "Symbolstorm Circles - Nine Maps and Progression",
+      "description": "Explore the nine circles of Symbolstorm: maps inspired by Dante's Inferno, from Circle 9 Treachery (Cocytus) to Circle 1 Limbo. Learn about map unlocking, enemy archetypes, and permanent progression between runs.",
+      "priority": "0.8",
+      "changefreq": "weekly"
+    },
+    {
+      "path": "/about/",
+      "title": "Symbolstorm About - History, Concept and Technologies",
+      "description": "Learn about Symbolstorm: the history, concept, and technologies behind this free browser-based isometric action roguelite rendered with colorful ASCII and Unicode glyphs.",
+      "priority": "0.6",
+      "changefreq": "monthly"
+    },
+    {
+      "path": "/privacy/",
+      "title": "Symbolstorm Privacy Policy",
+      "description": "Symbolstorm privacy policy: how player data is stored, what information is collected, and user rights regarding local browser storage.",
+      "priority": "0.3",
+      "changefreq": "yearly"
+    }
+  ]
+}

@@ -3,13 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Symbolstorm</title>
+    <title>Symbolstorm - Free ASCII & Unicode Browser Roguelite</title>
+    <link rel="canonical" href="https://symbolstorm.online/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/index.css" />
+    <meta name="description"
+      content="Play Symbolstorm, a free browser-based isometric survival roguelite featuring colorful ASCII and Unicode glyphs, automatic weapons, evolving builds and nine challenging circles." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#1a1a2e" />
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Symbolstorm" />
+    <meta property="og:title" content="Symbolstorm - Free ASCII & Unicode Browser Roguelite" />
+    <meta property="og:description"
+      content="Play Symbolstorm, a free browser-based isometric survival roguelite featuring colorful ASCII and Unicode glyphs, automatic combat, weapon evolution and nine challenging circles." />
+    <meta property="og:url" content="https://symbolstorm.online/" />
+    <meta property="og:image" content="/share-image.svg" />
+    <meta property="og:locale" content="en" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:title" content="Symbolstorm - Free ASCII & Unicode Browser Roguelite" />
+    <meta property="twitter:description"
+      content="Play Symbolstorm, a free browser-based isometric survival roguelite featuring colorful ASCII and Unicode glyphs, automatic weapons, evolving builds and nine challenging circles." />
+    <meta property="twitter:image" content="/share-image.svg" />
+    <!-- Schema.org VideoGame -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Symbolstorm",
+      "url": "https://symbolstorm.online/",
+      "description": "A free browser-based isometric survival roguelite featuring colorful ASCII and Unicode glyphs, automatic combat, weapon evolution and nine challenging circles.",
+      "genre": ["Action roguelite", "Survival", "Roguelike"],
+      "gamePlatform": "Web browser",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "playMode": "SinglePlayer",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "name": "Augusto Savi"
+      }
+    }
+    </script>
   </head>
   <body>
+    <!-- Semantic content for search engines (visible, accessible) -->
+    <section id="semantic-content" aria-label="Symbolstorm game description">
+      <h1>Symbolstorm: ASCII & Unicode Survival Roguelite</h1>
+      <p>Symbolstorm is a browser-based isometric action roguelite where the world — characters, enemies, weapons, projectiles, and effects — is rendered as colored monospaced glyphs (7-bit ASCII and single-grapheme Unicode symbols).</p>
+      <p><strong>Core loop:</strong> generate a seeded world → move and survive → fight enemies → collect experience and resources → upgrade or fuse weapons → defeat elites/bosses → finish or lose the run.</p>
+      
+      <section>
+        <h2>How to Play</h2>
+        <p>Start a run by choosing a character, circle map, and difficulty, then select a starting weapon. Move freely with WASD, dash with Shift, use Special Ability (Space) and Interact (E). Weapons attack automatically. Level up to choose upgrades and passive abilities. Survive to face elites and bosses, then finish the run to earn permanent progression rewards.</p>
+      </section>
+      
+      <section>
+        <h2>Game Features</h2>
+        <ul>
+          <li>Glyph-based visuals: every entity is a single grapheme with explicit cell width (1 narrow, 2 wide)</li>
+          <li>Nine circle maps inspired by Dante's Divine Comedy (Inferno)</li>
+          <li>Enemy archetypes: Swarm, Runner, Tank, Shooter, Corruptor, Elite, and Boss variants</li>
+          <li>Automatic weapon attacks: control movement and positioning</li>
+          <li>Glyph Fusion: combine matching weapons to create evolved weapons with new patterns</li>
+          <li>Permanent progression: bank gold and fragments between runs to unlock new content</li>
+          <li>Dynamic music: consonant, harmonic background music with escalating tension</li>
+          <li>Accessibility: keyboard (WASD, Shift, Space, Esc, F), gamepad auto-detection, touch controls</li>
+        </ul>
+      </section>
+    </section>
+
     <div id="app">
-      <canvas id="game-canvas" tabindex="0"></canvas>
+      <canvas id="game-canvas" tabindex="0" aria-label="Symbolstorm game canvas"></canvas>
       <div id="hud" class="hud" aria-live="polite" hidden>
         <div id="hud-text" class="hud-text"></div>
         <div id="hud-bars" class="hud-bars" aria-hidden="true">
@@ -98,20 +166,54 @@
           <button id="main-start" class="main-menu-btn">Start New Game</button>
           <button id="main-stats" class="main-menu-btn">View Enemy Stats</button>
           <button id="main-meta" class="main-menu-btn">Permanent Progression</button>
-          <button id="main-controls" class="main-menu-btn">Controls &amp; Buttons</button>
-          <button id="main-remap" class="main-menu-btn">Remap Controls</button>
+          <button id="main-controls" class="main-menu-btn">Controls & Buttons</button>
           <button id="main-settings" class="main-menu-btn">Settings</button>
         </div>
       </div>
     </div>
 
-    <dialog id="run-selector-dialog" class="modal-content" aria-labelledby="run-selector-title">
-      <h2 id="run-selector-title"></h2>
-      <p>Up/down to browse · A to select · B to go back</p>
-      <div id="run-selector-options" class="weapon-options"></div>
-      <p id="run-selector-status" role="status"></p>
-      <button type="button" class="modal-close">Back</button>
-    </dialog>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="modal-overlay" role="status" aria-label="Loading Symbolstorm">
+      <canvas id="loading-canvas" width="200" height="200" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="modal-overlay" style="display: none">
+      <div class="modal-content">
+        <h2>Symbolstorm</h2>
+        <p>Choose your circle:</p>
+        <div class="menu-selectors">
+          <label class="menu-selector">
+            <span>Character</span>
+            <select id="main-character"></select>
+          </label>
+          <label class="menu-selector">
+            <span>Circle / Map</span>
+            <select id="main-biome"></select>
+          </label>
+          <label class="menu-selector">
+            <span>Difficulty</span>
+            <select id="main-difficulty"></select>
+          </label>
+        </div>
+        <p class="controller-hint">
+          Controller: D-pad or left stick up/down moves focus · A opens the focused selector or
+          confirms a choice · Left/right quick-switches · B goes back
+        </p>
+        <div id="selector-status" role="status"></div>
+        <p id="controller-status" class="controller-status" role="status" aria-live="polite">
+          No controller detected. Connect via USB or Bluetooth, then press a button on the
+          controller.
+        </p>
+        <div class="main-menu-actions">
+          <button id="main-start" class="main-menu-btn">Start New Game</button>
+          <button id="main-stats" class="main-menu-btn">View Enemy Stats</button>
+          <button id="main-meta" class="main-menu-btn">Permanent Progression</button>
+          <button id="main-controls" class="main-menu-btn">Controls & Buttons</button>
+          <button id="main-settings" class="main-menu-btn">Settings</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Controls & Buttons help modal -->
     <div id="controls-modal" class="modal-overlay" style="display: none">
@@ -121,15 +223,15 @@
         aria-modal="true"
         aria-label="Controls and buttons"
       >
-        <h2>Controls &amp; Buttons</h2>
+        <h2>Controls & Buttons</h2>
         <p>Every input and button available in Symbolstorm.</p>
-        <h3>Keyboard &amp; Touch Controls</h3>
+        <h3>Keyboard & Touch Controls</h3>
         <table class="help-table">
           <thead>
             <tr>
               <th>Input</th>
               <th>Function</th>
-            </tr>
+            </th>
           </thead>
           <tbody>
             <tr>
@@ -178,7 +280,7 @@
             <tr>
               <th>Controller input</th>
               <th>Function</th>
-            </tr>
+            </th>
           </thead>
           <tbody>
             <tr>
@@ -220,22 +322,16 @@
             <tr>
               <th>Button</th>
               <th>Function</th>
-            </tr>
+            </th>
           </thead>
           <tbody>
             <tr>
               <td>Start New Game</td>
-              <td>
-                Starts a fresh run using the selected character, circle/map, and difficulty, then
-                opens weapon selection.
-              </td>
+              <td>Starts a fresh run using the selected character, circle/map, and difficulty, then opens weapon selection.</td>
             </tr>
             <tr>
               <td>Circle / Map selector</td>
-              <td>
-                Choose one of the nine purchased circles. The deepest circle is free; higher circles
-                are bought with gold in Permanent Progression.
-              </td>
+              <td>Choose one of the nine purchased circles. The deepest circle is free; higher circles are bought with gold in Permanent Progression.</td>
             </tr>
             <tr>
               <td>View Enemy Stats</td>
@@ -243,21 +339,15 @@
             </tr>
             <tr>
               <td>Permanent Progression</td>
-              <td>
-                Spend gold on circle maps and spend Glyph Fragments, Data Cores, and Corrupted
-                Essence on permanent unlocks.
-              </td>
+              <td>Spend gold on circle maps and spend Glyph Fragments, Data Cores, and Corrupted Essence on permanent unlocks.</td>
             </tr>
             <tr>
-              <td>Controls &amp; Buttons</td>
+              <td>Controls & Buttons</td>
               <td>Opens this guide for controls and button functions.</td>
             </tr>
             <tr>
               <td>Remap Controls</td>
-              <td>
-                Reassign keyboard keys and controller buttons; defaults are restored with Reset
-                Defaults and changes are saved locally.
-              </td>
+              <td>Reassign keyboard keys and controller buttons; defaults are restored with Reset Defaults and changes are saved locally.</td>
             </tr>
             <tr>
               <td>Settings</td>
@@ -269,10 +359,7 @@
             </tr>
             <tr>
               <td>Cancel</td>
-              <td>
-                Closes the weapon dialog (picks the first option for a starting weapon, cancels a
-                bonus weapon).
-              </td>
+              <td>Closes the weapon dialog (picks the first option for a starting weapon, cancels a bonus weapon).</td>
             </tr>
             <tr>
               <td>Upgrade option buttons</td>
@@ -283,7 +370,7 @@
               <td>Closes the pause menu and continues the run.</td>
             </tr>
             <tr>
-              <td>Pause: Controls &amp; Buttons</td>
+              <td>Pause: Controls & Buttons</td>
               <td>Opens the controls guide while paused.</td>
             </tr>
             <tr>
@@ -292,17 +379,11 @@
             </tr>
             <tr>
               <td>Passive ability option buttons</td>
-              <td>
-                Choose one passive ability at levels 3, 6, 9... (up to 6 passive slots). Skip
-                discards the offer.
-              </td>
+              <td>Choose one passive ability at levels 3, 6, 9... (up to 6 passive slots). Skip discards the offer.</td>
             </tr>
             <tr>
               <td>Pause button / <kbd>Esc</kbd></td>
-              <td>
-                Pauses the run and opens the pause menu (Resume, Fuse Weapons, Controls &amp;
-                Buttons, Settings, Quit).
-              </td>
+              <td>Pauses the run and opens the pause menu (Resume, Fuse Weapons, Controls & Buttons, Settings, Quit).</td>
             </tr>
             <tr>
               <td>Pause: Settings</td>
@@ -318,10 +399,7 @@
             </tr>
             <tr>
               <td>Play Again</td>
-              <td>
-                Starts a fresh run immediately with the same selected character, world, and
-                difficulty, then opens weapon selection.
-              </td>
+              <td>Starts a fresh run immediately with the same selected character, world, and difficulty, then opens weapon selection.</td>
             </tr>
             <tr>
               <td>Main Menu</td>
@@ -369,8 +447,7 @@
       >
         <h2>Remap Controls</h2>
         <p id="keybindings-connection" class="controller-status" role="status">
-          No controller detected. Connect via USB or Bluetooth, then press a button on the
-          controller.
+          No controller detected. Connect via USB or Bluetooth, then press a button on the controller.
         </p>
         <p id="keybindings-status" class="keybindings-status" aria-live="polite">
           Click a keyboard key or controller button to remap it. Esc cancels capture.
@@ -431,9 +508,7 @@
         <div class="main-menu-actions">
           <button id="pause-resume" class="main-menu-btn" type="button">Resume</button>
           <button id="pause-fusion" class="main-menu-btn" type="button">Fuse Weapons</button>
-          <button id="pause-controls" class="main-menu-btn" type="button">
-            Controls &amp; Buttons
-          </button>
+          <button id="pause-controls" class="main-menu-btn" type="button">Controls & Buttons</button>
           <button id="pause-remap" class="main-menu-btn" type="button">Remap Controls</button>
           <button id="pause-settings" class="main-menu-btn" type="button">Settings</button>
           <button id="pause-quit" class="main-menu-btn" type="button">Quit to Main Menu</button>

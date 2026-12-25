@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Symbolstorm About - History, Concept and Technologies</title>
+    <link rel="canonical" href="https://symbolstorm.online/about/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description"
+      content="Learn about Symbolstorm: the history, concept, and technologies behind this free browser-based isometric action roguelite rendered with colorful ASCII and Unicode glyphs." />
+    <link rel="stylesheet" href="/site-pages.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Symbolstorm: About</h1>
+      <nav>
+        <ul>
+          <li><a href="https://symbolstorm.online/">Back to Game</a></li>
+          <li><a href="https://symbolstorm.online/guide/">Guide</a></li>
+          <li><a href="https://symbolstorm.online/weapons/">Weapons &amp; Evolution</a></li>
+          <li><a href="https://symbolstorm.online/circles/">Nine Circles</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section id="mission">
+        <h2>Mission</h2>
+        <p>Symbolstorm is a browser-based isometric action roguelite where the world, characters, enemies, weapons, projectiles, and effects are represented primarily by colored monospaced glyphs (both 7-bit ASCII and single-grapheme Unicode symbols).</p>
+      </section>
+
+      <section id="concept">
+        <h2>Concept</h2>
+        <p>The defining mechanic is <strong>Glyph Weight</strong>: a configurable value derived from base weight, visual density, and modifiers. Weight influences gameplay attributes, but it must not be treated as a universal measure of danger; archetypes and behavior matter too.</p>
+        <p>The core gameplay loop is: generate a seeded world → move and survive → fight enemies → collect experience/resources → upgrade or fuse weapons → defeat elites/bosses → finish or lose the run.</p>
+      </section>
+
+      <section id="technologies">
+        <h2>Technologies</h2>
+        <ul>
+          <li><strong>HTML/CSS:</strong> Menus and HUD in HTML/CSS for accessibility.</li>
+          <li><strong>Canvas 2D:</strong> World rendering with isometric projection.</li>
+          <li><strong>JavaScript ES modules:</strong> Game logic with Vitest for unit/integration tests and Playwright for E2E tests.</li>
+          <li><strong>Vite:</strong> Development/build server with hot module replacement.</li>
+          <li><strong>Seed PRNG:</strong> Pseudo-random generator injected behind a port for deterministic world generation.</li>
+          <li><strong>Architecture:</strong> Modular monolith with Domain, Application, Infrastructure, and Presentation contexts (DDD/SOLID).</li>
+        </ul>
+      </section>
+
+      <section id="design">
+        <h2>Visual Design</h2>
+        <p>Symbolstorm's glyph repertoire includes 7-bit ASCII (.,:+%&@*~$o) and Unicode symbols (Ω, ☥, ♞, ✦, §, ☠, ∞). Each glyph has explicit encoding classification (ascii or unicode) and cell width (1 narrow, 2 wide). The single-grapheme model ensures each grid cell contains exactly one grapheme, rejecting empty or multi-grapheme strings.</p>
+        <p>The color scheme uses consistent monospaced cell dimensions and preserves readable contrast for CRT-friendly rendering.</p>
+      </section>
+
+      <section id="progression">
+        <h2>Permanent Progression</h2>
+        <p>Symbolstorm features persistent gold banking from runs, used to purchase circle maps (Circles 1–8; Circle 9 is free). Additional permanent unlocks include new characters, weapons, fusion recipes, and difficulties.</p>
+      </section>
+
+      <section id="contact">
+        <h2>Repository</h2>
+        <p>Source code available on <a href="https://github.com/AugustoSavi/symbolstorm">GitHub</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Symbolstorm — About &amp; History</p>
+      <p><a href="https://github.com/AugustoSavi/symbolstorm">GitHub Repository</a></p>
+    </footer>
+  </body>
+</html>
