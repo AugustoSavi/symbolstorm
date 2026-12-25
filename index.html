@@ -167,53 +167,20 @@
           <button id="main-stats" class="main-menu-btn">View Enemy Stats</button>
           <button id="main-meta" class="main-menu-btn">Permanent Progression</button>
           <button id="main-controls" class="main-menu-btn">Controls & Buttons</button>
+          <button id="main-remap" class="main-menu-btn">Remap Controls</button>
           <button id="main-settings" class="main-menu-btn">Settings</button>
         </div>
       </div>
     </div>
 
-    <!-- Loading Overlay -->
-    <div id="loading-overlay" class="modal-overlay" role="status" aria-label="Loading Symbolstorm">
-      <canvas id="loading-canvas" width="200" height="200" aria-hidden="true"></canvas>
-    </div>
-
-    <!-- Main Menu -->
-    <div id="main-menu" class="modal-overlay" style="display: none">
-      <div class="modal-content">
-        <h2>Symbolstorm</h2>
-        <p>Choose your circle:</p>
-        <div class="menu-selectors">
-          <label class="menu-selector">
-            <span>Character</span>
-            <select id="main-character"></select>
-          </label>
-          <label class="menu-selector">
-            <span>Circle / Map</span>
-            <select id="main-biome"></select>
-          </label>
-          <label class="menu-selector">
-            <span>Difficulty</span>
-            <select id="main-difficulty"></select>
-          </label>
-        </div>
-        <p class="controller-hint">
-          Controller: D-pad or left stick up/down moves focus · A opens the focused selector or
-          confirms a choice · Left/right quick-switches · B goes back
-        </p>
-        <div id="selector-status" role="status"></div>
-        <p id="controller-status" class="controller-status" role="status" aria-live="polite">
-          No controller detected. Connect via USB or Bluetooth, then press a button on the
-          controller.
-        </p>
-        <div class="main-menu-actions">
-          <button id="main-start" class="main-menu-btn">Start New Game</button>
-          <button id="main-stats" class="main-menu-btn">View Enemy Stats</button>
-          <button id="main-meta" class="main-menu-btn">Permanent Progression</button>
-          <button id="main-controls" class="main-menu-btn">Controls & Buttons</button>
-          <button id="main-settings" class="main-menu-btn">Settings</button>
-        </div>
-      </div>
-    </div>
+    <!-- Run Selector dialog -->
+    <dialog id="run-selector-dialog" class="modal-content" aria-labelledby="run-selector-title">
+      <h2 id="run-selector-title"></h2>
+      <p>Up/down to browse · A to select · B to go back</p>
+      <div id="run-selector-options" class="weapon-options"></div>
+      <p id="run-selector-status" role="status"></p>
+      <button type="button" class="modal-close">Back</button>
+    </dialog>
 
     <!-- Controls & Buttons help modal -->
     <div id="controls-modal" class="modal-overlay" style="display: none">
