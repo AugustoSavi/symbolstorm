@@ -343,6 +343,20 @@ function applyTranslations() {
   // Language label on the toggle button
   const langToggle = document.getElementById('language-toggle');
   if (langToggle) langToggle.textContent = i18nT('menu.language');
+
+  // Main menu selectors and helper text
+  const chooseCircle = document.getElementById('menu-choose-circle');
+  if (chooseCircle) chooseCircle.textContent = i18nT('menu.chooseCircle');
+  const labelCharacter = document.getElementById('label-character');
+  if (labelCharacter) labelCharacter.textContent = i18nT('menu.character');
+  const labelBiome = document.getElementById('label-biome');
+  if (labelBiome) labelBiome.textContent = i18nT('menu.biome');
+  const labelDifficulty = document.getElementById('label-difficulty');
+  if (labelDifficulty) labelDifficulty.textContent = i18nT('menu.difficulty');
+  const controllerHint = document.getElementById('controller-hint');
+  if (controllerHint) controllerHint.textContent = i18nT('menu.controllerHint');
+  const controllerStatusEl = document.getElementById('controller-status');
+  if (controllerStatusEl) controllerStatusEl.textContent = i18nT('menu.controllerStatus');
 }
 
 /** Toggle the visibility of the language options panel. */
