@@ -468,28 +468,23 @@ kbd {
   font-weight: bold;
 }
 
-.hud-bar-track {
+.hud-bar-ascii {
   flex: 1;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 3px;
-  overflow: hidden;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 1px;
+  white-space: pre;
+  line-height: 1.1;
 }
 
-.hud-bar-fill {
-  height: 100%;
-  width: 0;
-  transition: width 0.1s linear;
+.hp-ascii {
+  color: var(--accent-red);
 }
-
-.hp-fill {
-  background: var(--accent-red);
+.xp-ascii {
+  color: var(--accent-yellow);
 }
-.xp-fill {
-  background: var(--accent-yellow);
-}
-.energy-fill {
-  background: var(--accent-blue);
+.energy-ascii {
+  color: var(--accent-blue);
 }
 
 .hud-button {

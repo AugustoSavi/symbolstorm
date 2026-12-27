@@ -76,9 +76,9 @@ const renderer = new Renderer(canvas);
 renderer.setup(window.innerWidth, window.innerHeight);
 const hud = document.getElementById('hud');
 const hudText = document.getElementById('hud-text');
-const hudHpFill = document.getElementById('hud-hp-fill');
-const hudXpFill = document.getElementById('hud-xp-fill');
-const hudEnergyFill = document.getElementById('hud-energy-fill');
+const hudHpBar = document.getElementById('hud-hp-bar');
+const hudXpBar = document.getElementById('hud-xp-bar');
+const hudEnergyBar = document.getElementById('hud-energy-bar');
 const pauseButton = document.getElementById('pause-button');
 
 function handleResize() {
@@ -1295,10 +1295,9 @@ function makeAsciiBar(ratio, width = 10) {
   return `[${filledChars}${emptyChars}]`;
 }
 
-function setBarWidth(element, ratio) {
+function setAsciiBar(element, ratio) {
   if (!element) return;
-  const clamped = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
-  element.style.width = `${Math.round(clamped * 100)}%`;
+  element.textContent = makeAsciiBar(ratio);
 }
 
 function updateHud(snapshot, fps) {
@@ -1318,19 +1317,18 @@ function updateHud(snapshot, fps) {
   const passives = snapshot.passives ?? [];
   const passiveSummary = passives.length > 0 ? passives.map((p) => p.name).join(', ') : 'none';
   const resources = snapshot.resources ?? {};
-  const hpRatio = snapshot.player?.maxHp ? snapshot.player.hp / snapshot.player.maxHp : 0;
   const xpRatio = game.progression.xp / Math.max(1, getNextLevelXp(game.progression.level));
   const energyRatio = snapshot.maxEnergy ? snapshot.energy / snapshot.maxEnergy : 0;
-  const text = `Symbolstorm — Level ${game.progression.level.toString().padStart(2, '0')}  |  HP: ${makeAsciiBar(hpRatio)} ${Math.round(snapshot.player?.hp || 0)}  |  XP: ${makeAsciiBar(xpRatio)} ${Math.round(game.progression.xp)}/${getNextLevelXp(game.progression.level)}  |  Kills: ${snapshot.kills}  |  Time: ${formatTime(snapshot.time)}  |  Phase: ${snapshot.phase?.name ?? 'Survival'}  |  Character: ${snapshot.character?.name ?? 'Wanderer'}  |  World: ${snapshot.biome?.name ?? 'Treachery (Cocytus)'}  |  Difficulty: ${snapshot.difficulty?.name ?? 'Normal'}  |  Weight: ${snapshot.player?.weight ?? 0}  |  Energy: ${makeAsciiBar(energyRatio)} ${Math.round(snapshot.energy ?? 0)}/${snapshot.maxEnergy ?? 0}  |  Weapon: ${snapshot.player?.weaponName || 'none'}  |  FPS: ${fps}  |  Dmg: ${derived?.damage ?? 0}  |  CD: ${currentCooldown.toFixed(2)}s  |  Speed: ${derived?.speed ?? 0}  |  Weapons: ${weaponSummary}  |  Passives: ${passiveSummary}  |  Upgrades: ${upgrades.length > 0 ? upgrades.join(', ') : 'none'}  |  Resources: Gold ${resources.gold ?? 0}, Fragments ${resources.fragments ?? 0}, Cores ${resources.cores ?? 0}, Essence ${resources.essence ?? 0}`;
+  const text = `Symbolstorm — Level ${game.progression.level.toString().padStart(2, '0')}  |  HP: ${Math.round(snapshot.player?.hp || 0)}  |  XP: ${Math.round(game.progression.xp)}/${getNextLevelXp(game.progression.level)}  |  Kills: ${snapshot.kills}  |  Time: ${formatTime(snapshot.time)}  |  Phase: ${snapshot.phase?.name ?? 'Survival'}  |  Character: ${snapshot.character?.name ?? 'Wanderer'}  |  World: ${snapshot.biome?.name ?? 'Treachery (Cocytus)'}  |  Difficulty: ${snapshot.difficulty?.name ?? 'Normal'}  |  Weight: ${snapshot.player?.weight ?? 0}  |  Energy: ${Math.round(snapshot.energy ?? 0)}/${snapshot.maxEnergy ?? 0}  |  Weapon: ${snapshot.player?.weaponName || 'none'}  |  FPS: ${fps}  |  Dmg: ${derived?.damage ?? 0}  |  CD: ${currentCooldown.toFixed(2)}s  |  Speed: ${derived?.speed ?? 0}  |  Weapons: ${weaponSummary}  |  Passives: ${passiveSummary}  |  Upgrades: ${upgrades.length > 0 ? upgrades.join(', ') : 'none'}  |  Resources: Gold ${resources.gold ?? 0}, Fragments ${resources.fragments ?? 0}, Cores ${resources.cores ?? 0}, Essence ${resources.essence ?? 0}`;
 
   if (hudText) hudText.textContent = text;
   else hud.textContent = text;
 
   const hp = snapshot.player?.hp ?? 0;
   const maxHp = snapshot.player?.maxHp ?? 0;
-  setBarWidth(hudHpFill, maxHp > 0 ? hp / maxHp : 0);
-  setBarWidth(hudXpFill, game.progression.xp / Math.max(1, getNextLevelXp(game.progression.level)));
-  setBarWidth(hudEnergyFill, snapshot.maxEnergy > 0 ? snapshot.energy / snapshot.maxEnergy : 0);
+  setAsciiBar(hudHpBar, maxHp > 0 ? hp / maxHp : 0);
+  setAsciiBar(hudXpBar, xpRatio);
+  setAsciiBar(hudEnergyBar, energyRatio);
 }
 
 // ---------------------------------------------------------------------------
