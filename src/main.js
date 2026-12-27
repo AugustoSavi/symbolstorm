@@ -30,6 +30,7 @@ import { init as i18nInit, setLang as i18nSetLang, t as i18nT } from './presenta
 import { SettingsStorage } from './infrastructure/persistence/SettingsStorage.js';
 import { ControlsStorage } from './infrastructure/persistence/ControlsStorage.js';
 import { AudioAdapter } from './infrastructure/audio/AudioAdapter.js';
+import { WakeLockManager } from './presentation/wakeLock.js';
 
 // ---------------------------------------------------------------------------
 // Bootstrapping
@@ -58,6 +59,7 @@ const audio = new AudioAdapter({
   enabled: settings.soundEnabled,
   volume: settings.volume,
 });
+const wakeLockManager = new WakeLockManager();
 
 game.startRun({
   seed: 'Symbolstorm_001',
@@ -306,6 +308,18 @@ function updateRunUiVisibility() {
   }
 }
 
+/**
+ * Keeps the screen awake while a run is active and releases it otherwise.
+ * Falls back silently when the Screen Wake Lock API is unavailable.
+ */
+function syncWakeLock() {
+  if (game.running) {
+    wakeLockManager.request().catch(() => {});
+  } else {
+    wakeLockManager.release().catch(() => {});
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Main Menu handling
 // ---------------------------------------------------------------------------
@@ -390,6 +404,7 @@ function showMainMenu() {
   refreshMenuOptions();
   updateRunUiVisibility();
   applyTranslations();
+  syncWakeLock();
   mainStartBtn.focus({ preventScroll: true });
 }
 
@@ -1183,6 +1198,7 @@ function showGameOverModal() {
   }
   goOverModal.style.display = 'flex';
   updateRunUiVisibility();
+  syncWakeLock();
   audio.play(victory ? 'victory' : 'gameover');
   goRestartBtn.focus();
 }
@@ -1301,6 +1317,7 @@ function gameLoop(timestamp) {
     });
   }
   updateRunUiVisibility();
+  syncWakeLock();
 
   // Game Over / Victory check (after rendering so we see the final frame)
   if (snapshot.gameOver) {
