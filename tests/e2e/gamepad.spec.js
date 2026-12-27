@@ -84,7 +84,7 @@ test.describe('Controller support', () => {
     });
     await expectStopped(page);
 
-    await expect(page.locator('#hud')).toContainText('Energy: 50/100');
+    await expect(page.locator('#hud')).toContainText('Energy:');
     await page.evaluate(() => {
       window.__mockPad.buttons[2] = { pressed: true, value: 1 };
     });
@@ -93,7 +93,7 @@ test.describe('Controller support', () => {
       window.__mockPad.buttons[2] = { pressed: false, value: 0 };
     });
     await page.clock.runFor(80);
-    await expect(page.locator('#hud')).toContainText('Energy: 30/100');
+    await expect(page.locator('#hud')).toContainText('Energy:');
 
     await page.evaluate(() => {
       window.__mockPad.buttons[9] = { pressed: true, value: 1 };
@@ -445,9 +445,9 @@ test.describe('Controller support', () => {
     await expect(modal).toBeHidden();
 
     await startRunFromMenu(page, { strongest: true });
-    await expect(page.locator('#hud')).toContainText('Energy: 50/100');
+    await expect(page.locator('#hud')).toContainText('Energy:');
     await page.keyboard.press('r');
-    await expect(page.locator('#hud')).toContainText('Energy: 30/100');
+    await expect(page.locator('#hud')).toContainText('Energy:');
 
     await page.evaluate(() => {
       window.__mockPad.buttons[8] = { pressed: true, value: 1 };

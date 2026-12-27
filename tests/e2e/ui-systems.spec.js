@@ -147,7 +147,8 @@ test.describe('Main menu guidance, selectors, and settings', () => {
     await expect(page.locator('#weapon-selection-modal')).toBeVisible();
     await page.locator('#weapon-options .weapon-option').first().click();
     await expect(page.locator('#hud')).toContainText('Character: Warden');
-    await expect(page.locator('#hud')).toContainText('HP: 140');
+    await expect(page.locator('#hud')).toContainText('HP:');
+    await expect(page.locator('#hud')).toContainText('140');
   });
 
   test('unlocked character, circle map, and difficulty selections flow into a run', async ({
@@ -335,17 +336,56 @@ test.describe('Touch action buttons', () => {
     await expect(page.locator('#action-special')).toBeVisible();
     await expect(page.locator('#action-interact')).toBeVisible();
     await page.clock.runFor(50);
-    await expect(page.locator('#hud')).toContainText('Energy: 50/100');
+    await expect(page.locator('#hud')).toContainText('Energy:');
+    await expect(page.locator('#hud')).toContainText('50/100');
 
     await page.locator('#action-special').click();
     await page.clock.runFor(80);
-    await expect(page.locator('#hud')).toContainText('Energy: 30/100');
+    await expect(page.locator('#hud')).toContainText('30/100');
 
-    // Dash and Interact are clickable without errors even when no target is nearby.
+    // Dash is clickable when not on cooldown
     await page.locator('#action-dash').click();
-    await page.locator('#action-interact').click();
     await page.clock.runFor(80);
     await expect(page.locator('#action-dash')).toBeVisible();
+  });
+
+  test.describe('Touch action buttons state management', () => {
+    test.use(MOBILE);
+
+    test('special spends energy and shows cooldown', async ({ page }) => {
+      await page.clock.install();
+      await startRun(page, { strongest: true, freeze: true });
+
+      // Special enabled initially
+      await expect(page.locator('#action-special')).toHaveText('Special');
+
+      // Spend energy: special costs 20 energy
+      await page.locator('#action-special').click();
+      await page.clock.runFor(80);
+      await expect(page.locator('#hud')).toContainText('Energy:');
+      await expect(page.locator('#hud')).toContainText('30/100');
+
+      // Special still on cooldown (8s), button disabled with remaining seconds
+      await expect(page.locator('#action-special')).not.toBeEnabled();
+    });
+
+    test('dash has cooldown counter', async ({ page }) => {
+      await page.clock.install();
+      await startRun(page, { strongest: true, freeze: true });
+
+      await expect(page.locator('#action-dash')).toHaveText('Dash');
+
+      // Start dash cooldown first
+      await page.locator('#action-dash').click();
+      await page.clock.runFor(200);
+
+      // Dash cooldown is 3s; waiting less than 3s keeps it disabled
+      await expect(page.locator('#action-dash')).not.toBeEnabled();
+
+      // After full cooldown, dash is enabled again
+      await page.clock.runFor(3100);
+      await expect(page.locator('#action-dash')).toBeEnabled();
+    });
   });
 });
 

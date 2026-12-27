@@ -320,6 +320,51 @@ function syncWakeLock() {
   }
 }
 
+/**
+ * Updates the visibility and cooldown state of the mobile touch action buttons.
+ *
+ * A button is enabled only when:
+ * - The game is running (`game.running`)
+ * - The player is alive (`game.player?.isAlive()`)
+ * - For dash: enough time has passed since `dashReadyAt`
+ * - For special: enough time has passed since `specialReadyAt` AND energy >= cost
+ * - For interact: there exists an interactable target within radius
+ *
+ * When a button is disabled, its label shows the remaining cooldown as "Xs".
+ */
+function updateTouchButtons() {
+  if (!game || !game.running) return;
+
+  // Dash button
+  const dashReady = game.dashReadyAt;
+  const dashEnabled = game.time >= dashReady;
+  const dashLabel = dashEnabled ? 'Dash' : `${Math.round(dashReady - game.time)}s`;
+  document.getElementById('action-dash').disabled = !dashEnabled;
+  document.getElementById('action-dash').textContent = dashLabel;
+
+  // Special button
+  const specialReady = game.specialReadyAt;
+  const specialCooldown = Math.max(0, specialReady - game.time);
+  const specialCost = game.runConfig.special.energyCost;
+  const specialEnergy = game.energy;
+  const specialEnergyEnough = specialEnergy >= specialCost;
+  const specialEnabled = game.time >= specialReady && specialEnergyEnough;
+  const specialLabel = specialEnabled
+    ? 'Special'
+    : specialCooldown > 0
+      ? `${Math.round(specialCooldown)}s`
+      : '';
+  document.getElementById('action-special').disabled = !specialEnabled;
+  document.getElementById('action-special').textContent = specialLabel;
+
+  // Interact button
+  const interactEnabled = game.running && game.player?.isAlive() && game.hasInteractableTarget();
+  document.getElementById('action-interact').disabled = !interactEnabled;
+  document.getElementById('action-interact').textContent = interactEnabled
+    ? 'Interact'
+    : 'Interact';
+}
+
 // ---------------------------------------------------------------------------
 // Main Menu handling
 // ---------------------------------------------------------------------------
@@ -1241,6 +1286,15 @@ function formatTime(seconds) {
   return `${minutes}:${secs}`;
 }
 
+function makeAsciiBar(ratio, width = 10) {
+  const clamped = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
+  const filled = Math.round(clamped * width);
+  const empty = width - filled;
+  const filledChars = '#'.repeat(filled);
+  const emptyChars = '-'.repeat(empty);
+  return `[${filledChars}${emptyChars}]`;
+}
+
 function setBarWidth(element, ratio) {
   if (!element) return;
   const clamped = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
@@ -1264,7 +1318,10 @@ function updateHud(snapshot, fps) {
   const passives = snapshot.passives ?? [];
   const passiveSummary = passives.length > 0 ? passives.map((p) => p.name).join(', ') : 'none';
   const resources = snapshot.resources ?? {};
-  const text = `Symbolstorm — Level ${game.progression.level.toString().padStart(2, '0')}  |  HP: ${snapshot.player?.hp || 0}  |  XP: ${game.progression.xp}/${getNextLevelXp(game.progression.level)}  |  Kills: ${snapshot.kills}  |  Time: ${formatTime(snapshot.time)}  |  Phase: ${snapshot.phase?.name ?? 'Survival'}  |  Character: ${snapshot.character?.name ?? 'Wanderer'}  |  World: ${snapshot.biome?.name ?? 'Treachery (Cocytus)'}  |  Difficulty: ${snapshot.difficulty?.name ?? 'Normal'}  |  Weight: ${snapshot.player?.weight ?? 0}  |  Energy: ${Math.round(snapshot.energy ?? 0)}/${snapshot.maxEnergy ?? 0}  |  Weapon: ${snapshot.player?.weaponName || 'none'}  |  FPS: ${fps}  |  Dmg: ${derived?.damage ?? 0}  |  CD: ${currentCooldown.toFixed(2)}s  |  Speed: ${derived?.speed ?? 0}  |  Weapons: ${weaponSummary}  |  Passives: ${passiveSummary}  |  Upgrades: ${upgrades.length > 0 ? upgrades.join(', ') : 'none'}  |  Resources: Gold ${resources.gold ?? 0}, Fragments ${resources.fragments ?? 0}, Cores ${resources.cores ?? 0}, Essence ${resources.essence ?? 0}`;
+  const hpRatio = snapshot.player?.maxHp ? snapshot.player.hp / snapshot.player.maxHp : 0;
+  const xpRatio = game.progression.xp / Math.max(1, getNextLevelXp(game.progression.level));
+  const energyRatio = snapshot.maxEnergy ? snapshot.energy / snapshot.maxEnergy : 0;
+  const text = `Symbolstorm — Level ${game.progression.level.toString().padStart(2, '0')}  |  HP: ${makeAsciiBar(hpRatio)} ${Math.round(snapshot.player?.hp || 0)}  |  XP: ${makeAsciiBar(xpRatio)} ${Math.round(game.progression.xp)}/${getNextLevelXp(game.progression.level)}  |  Kills: ${snapshot.kills}  |  Time: ${formatTime(snapshot.time)}  |  Phase: ${snapshot.phase?.name ?? 'Survival'}  |  Character: ${snapshot.character?.name ?? 'Wanderer'}  |  World: ${snapshot.biome?.name ?? 'Treachery (Cocytus)'}  |  Difficulty: ${snapshot.difficulty?.name ?? 'Normal'}  |  Weight: ${snapshot.player?.weight ?? 0}  |  Energy: ${makeAsciiBar(energyRatio)} ${Math.round(snapshot.energy ?? 0)}/${snapshot.maxEnergy ?? 0}  |  Weapon: ${snapshot.player?.weaponName || 'none'}  |  FPS: ${fps}  |  Dmg: ${derived?.damage ?? 0}  |  CD: ${currentCooldown.toFixed(2)}s  |  Speed: ${derived?.speed ?? 0}  |  Weapons: ${weaponSummary}  |  Passives: ${passiveSummary}  |  Upgrades: ${upgrades.length > 0 ? upgrades.join(', ') : 'none'}  |  Resources: Gold ${resources.gold ?? 0}, Fragments ${resources.fragments ?? 0}, Cores ${resources.cores ?? 0}, Essence ${resources.essence ?? 0}`;
 
   if (hudText) hudText.textContent = text;
   else hud.textContent = text;
@@ -1318,6 +1375,7 @@ function gameLoop(timestamp) {
   }
   updateRunUiVisibility();
   syncWakeLock();
+  updateTouchButtons();
 
   // Game Over / Victory check (after rendering so we see the final frame)
   if (snapshot.gameOver) {
