@@ -30,6 +30,7 @@ import { init as i18nInit, setLang as i18nSetLang, t as i18nT } from './presenta
 import { SettingsStorage } from './infrastructure/persistence/SettingsStorage.js';
 import { ControlsStorage } from './infrastructure/persistence/ControlsStorage.js';
 import { AudioAdapter } from './infrastructure/audio/AudioAdapter.js';
+import { WakeLockManager } from './presentation/wakeLock.js';
 
 // ---------------------------------------------------------------------------
 // Bootstrapping
@@ -58,6 +59,7 @@ const audio = new AudioAdapter({
   enabled: settings.soundEnabled,
   volume: settings.volume,
 });
+const wakeLockManager = new WakeLockManager();
 
 game.startRun({
   seed: 'Symbolstorm_001',
@@ -306,6 +308,18 @@ function updateRunUiVisibility() {
   }
 }
 
+/**
+ * Keeps the screen awake while a run is active and releases it otherwise.
+ * Falls back silently when the Screen Wake Lock API is unavailable.
+ */
+function syncWakeLock() {
+  if (game.running) {
+    wakeLockManager.request().catch(() => {});
+  } else {
+    wakeLockManager.release().catch(() => {});
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Main Menu handling
 // ---------------------------------------------------------------------------
@@ -343,6 +357,20 @@ function applyTranslations() {
   // Language label on the toggle button
   const langToggle = document.getElementById('language-toggle');
   if (langToggle) langToggle.textContent = i18nT('menu.language');
+
+  // Main menu selectors and helper text
+  const chooseCircle = document.getElementById('menu-choose-circle');
+  if (chooseCircle) chooseCircle.textContent = i18nT('menu.chooseCircle');
+  const labelCharacter = document.getElementById('label-character');
+  if (labelCharacter) labelCharacter.textContent = i18nT('menu.character');
+  const labelBiome = document.getElementById('label-biome');
+  if (labelBiome) labelBiome.textContent = i18nT('menu.biome');
+  const labelDifficulty = document.getElementById('label-difficulty');
+  if (labelDifficulty) labelDifficulty.textContent = i18nT('menu.difficulty');
+  const controllerHint = document.getElementById('controller-hint');
+  if (controllerHint) controllerHint.textContent = i18nT('menu.controllerHint');
+  const controllerStatusEl = document.getElementById('controller-status');
+  if (controllerStatusEl) controllerStatusEl.textContent = i18nT('menu.controllerStatus');
 }
 
 /** Toggle the visibility of the language options panel. */
@@ -376,6 +404,7 @@ function showMainMenu() {
   refreshMenuOptions();
   updateRunUiVisibility();
   applyTranslations();
+  syncWakeLock();
   mainStartBtn.focus({ preventScroll: true });
 }
 
@@ -1169,6 +1198,7 @@ function showGameOverModal() {
   }
   goOverModal.style.display = 'flex';
   updateRunUiVisibility();
+  syncWakeLock();
   audio.play(victory ? 'victory' : 'gameover');
   goRestartBtn.focus();
 }
@@ -1287,6 +1317,7 @@ function gameLoop(timestamp) {
     });
   }
   updateRunUiVisibility();
+  syncWakeLock();
 
   // Game Over / Victory check (after rendering so we see the final frame)
   if (snapshot.gameOver) {
