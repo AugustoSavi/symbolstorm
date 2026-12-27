@@ -1438,6 +1438,36 @@ export class GameEngine {
     return nearby.length > 0;
   }
 
+  /**
+   * Checks if there's an interactable target within the given radius around the player.
+   * A target is a portal tile, a crystal tile, or a nearby pickup.
+   * @param {number} [radius] Search radius; defaults to the run's interact radius.
+   * @returns {boolean} True if an interactable target exists within the radius.
+   */
+  hasInteractableTarget(radius = this.runConfig?.interactRadius ?? 2.5) {
+    if (!this.player?.isAlive()) return false;
+    const px = Math.floor(this.player.x);
+    const py = Math.floor(this.player.y);
+    const minX = Math.floor(px - radius);
+    const maxX = Math.ceil(px + radius);
+    const minY = Math.floor(py - radius);
+    const maxY = Math.ceil(py + radius);
+
+    // Check for portals and crystals in terrain
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        if (x < 0 || y < 0 || x >= this.world.width || y >= this.world.height) continue;
+        const tile = this.world.getTerrain(x, y);
+        if (tile === TerrainType.PORTAL || tile === TerrainType.CRYSTAL) return true;
+      }
+    }
+
+    // Check for pickups
+    return this.pickups.some(
+      (pickup) => Math.hypot(pickup.x - this.player.x, pickup.y - this.player.y) <= radius,
+    );
+  }
+
   // -----------------------------------------------------------------------
   // Pickups, resources and glyph absorption
   // -----------------------------------------------------------------------
