@@ -2,13 +2,18 @@ import { expect, test } from './helpers.js';
 
 test('serves the Symbolstorm page icon referenced by the browser tab', async ({ page }) => {
   await page.goto('/');
-  const icon = page.locator('head link[rel="icon"]');
+  const icon = page.locator('head link[rel="icon"][type="image/svg+xml"]');
   await expect(icon).toHaveAttribute('type', 'image/svg+xml');
   const iconUrl = await icon.evaluate((link) => link.href);
   const response = await page.request.get(iconUrl);
   expect(response.ok()).toBe(true);
   expect(response.headers()['content-type']).toContain('image/svg+xml');
   expect(await response.text()).toContain('<svg');
+
+  // Google Search needs a raster favicon (48x48 PNG minimum, ICO at root).
+  const rasterIcon = page.locator('head link[rel="icon"][type="image/png"][sizes="48x48"]');
+  await expect(rasterIcon).toHaveAttribute('href', '/favicon-48x48.png');
+  await expect(page.locator('head link[rel="icon"][href="/favicon.ico"]')).toHaveCount(1);
 });
 
 test('shows the main menu in one column only after the five-second intro', async ({ page }) => {
