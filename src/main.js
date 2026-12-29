@@ -146,6 +146,13 @@ const metaList = document.getElementById('meta-list');
 const metaCloseBtn = document.getElementById('meta-close');
 
 const controllerStatus = document.getElementById('controller-status');
+
+// Submenu screens
+const progressionScreen = document.getElementById('menu-progression-screen');
+const progressionCirclesSelect = document.getElementById('progression-circles');
+const progressionCharactersSelect = document.getElementById('progression-characters');
+const backToMainBtn = document.getElementById('back-to-main');
+
 const mainRemapBtn = document.getElementById('main-remap');
 const pauseRemapBtn = document.getElementById('pause-remap');
 const keybindingsModal = document.getElementById('keybindings-modal');
@@ -425,6 +432,48 @@ function toggleLanguageOptions() {
   const isVisible = langOptions.style.display === 'block';
   langOptions.style.display = isVisible ? 'none' : 'block';
 }
+
+/** Open the Permanent Progression submenu screen. */
+function openProgressionScreen() {
+  if (!progressionScreen) return;
+  hideMainMenu();
+  progressionScreen.style.display = 'flex';
+  progressFillProgressionSelects();
+  progressionCirclesSelect?.focus({ preventScroll: true });
+}
+
+/** Close the progression submenu and return to the main menu. */
+function closeProgressionScreen() {
+  if (!progressionScreen) return;
+  progressionScreen.style.display = 'none';
+  showMainMenu();
+}
+
+/** Populate progression select lists from available catalog data. */
+function progressFillProgressionSelects() {
+  if (!progressionCirclesSelect || !progressionCharactersSelect) return;
+  progressionCirclesSelect.innerHTML = '';
+  progressionCharactersSelect.innerHTML = '';
+  const biomes = Object.values(gameCatalogs?.biomes ?? {});
+  biomes.forEach((b) => {
+    const opt = document.createElement('option');
+    opt.value = b.id;
+    opt.textContent = b.name ?? b.id;
+    progressionCirclesSelect.appendChild(opt);
+  });
+  const characters = Object.values(gameCatalogs?.characters ?? {});
+  characters.forEach((c) => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name ?? c.id;
+    progressionCharactersSelect.appendChild(opt);
+  });
+}
+
+/* Close the progression submenu and return to the main menu. */
+backToMainBtn.addEventListener('click', () => {
+  closeProgressionScreen();
+});
 
 /** Set the language, load translations for that language, and update all UI text */
 async function setLanguage(lang) {
@@ -1854,6 +1903,13 @@ mainRemapBtn.addEventListener('click', openKeybindingsModal);
 mainSettingsBtn.addEventListener('click', openSettingsModal);
 mainMetaBtn.addEventListener('click', openMetaModal);
 languageToggleBtn?.addEventListener('click', toggleLanguageOptions);
+// Submenu: Permanent Progression (opened by changing circle, character or difficulty)
+progressionCirclesSelect.addEventListener('change', () => openProgressionScreen());
+progressionCharactersSelect.addEventListener('change', () => openProgressionScreen());
+// Also open when a new difficulty is selected via its select
+document
+  .getElementById('main-difficulty')
+  .addEventListener('change', () => openProgressionScreen());
 document.getElementById('language-en')?.addEventListener('click', () => setLanguage('en'));
 document.getElementById('language-pt')?.addEventListener('click', () => setLanguage('pt'));
 controlsCloseBtn.addEventListener('click', closeControlsModal);
