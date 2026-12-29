@@ -193,10 +193,112 @@
           </label>
         </div>
         <div class="main-menu-actions">
-          <button id="back-to-main" class="main-menu-btn">Voltar ao Menu</button>
+          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
         </div>
       </div>
     </div>
+
+    <!-- Submenu: Estatísticas -->
+    <div id="menu-stats-screen" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Estatísticas</h2>
+        <p>Visão geral das estatísticas dos inimigos e do jogador.</p>
+        <div class="menu-selectors">
+          <label class="menu-selector">
+            <span>Categoria</span>
+            <select id="stats-category"></select>
+          </label>
+          <label class="menu-selector">
+            <span>Detalhes</span>
+            <select id="stats-detail"></select>
+          </label>
+        </div>
+        <div class="main-menu-actions">
+          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submenu: Controles -->
+    <div id="menu-controls-screen" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Controles</h2>
+        <p>Guia completo sobre os controles do jogo.</p>
+        <div class="menu-selectors">
+          <label class="menu-selector">
+            <span>Tipo</span>
+            <select id="controls-type"></select>
+          </label>
+          <label class="menu-selector">
+            <span>Opção</span>
+            <select id="controls-option"></select>
+          </label>
+        </div>
+        <div class="main-menu-actions">
+          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submenu: Remapeamento -->
+    <div id="menu-remap-screen" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Remapeamento de Controles</h2>
+        <p>Personalize os controles conforme sua preferência.</p>
+        <div class="menu-selectors">
+          <label class="menu-selector">
+            <span>Entrada</span>
+            <select id="remap-input"></select>
+          </label>
+          <label class="menu-selector">
+            <span>Nova Função</span>
+            <select id="remap-function"></select>
+          </label>
+        </div>
+        <div class="main-menu-actions">
+          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submenu: Configurações -->
+    <div id="menu-settings-screen" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Configurações</h2>
+        <p>Personalize o jogo conforme suas preferências.</p>
+        <div class="menu-selectors">
+          <label class="menu-selector">
+            <span id="menu-settings-sound-label">Som</span>
+            <select id="menu-settings-sound"></select>
+          </label>
+          <label class="menu-selector">
+            <span>Volume</span>
+            <input type="range" id="menu-settings-volume" min="0" max="100">
+          </label>
+        </div>
+        <div class="main-menu-actions">
+          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submenu: Idioma -->
+    <div id="menu-language-screen" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Idioma</h2>
+        <p>Selecione o idioma desejado para a interface.</p>
+        <div class="menu-selectors">
+          <label class="menu-selector">
+            <span>Idioma</span>
+            <select id="language-select"></select>
+          </label>
+        </div>
+        <div class="main-menu-actions">
+          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
+        </div>
+      </div>
+    </div>
+
 
     <!-- Run Selector dialog -->
     <dialog id="run-selector-dialog" class="modal-content" aria-labelledby="run-selector-title">

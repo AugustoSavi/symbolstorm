@@ -96,7 +96,7 @@ const mainStatsBtn = document.getElementById('main-stats');
 const mainControlsBtn = document.getElementById('main-controls');
 const mainSettingsBtn = document.getElementById('main-settings');
 const mainMetaBtn = document.getElementById('main-meta');
-const languageToggleBtn = document.getElementById('language-toggle');
+const mainLanguageBtn = document.getElementById('language-toggle');
 const mainCharacterSelect = document.getElementById('main-character');
 const mainBiomeSelect = document.getElementById('main-biome');
 const mainDifficultySelect = document.getElementById('main-difficulty');
@@ -151,7 +151,7 @@ const controllerStatus = document.getElementById('controller-status');
 const progressionScreen = document.getElementById('menu-progression-screen');
 const progressionCirclesSelect = document.getElementById('progression-circles');
 const progressionCharactersSelect = document.getElementById('progression-characters');
-const backToMainBtn = document.getElementById('back-to-main');
+const backToMainBtn = document.getElementById('progression-back');
 
 const mainRemapBtn = document.getElementById('main-remap');
 const pauseRemapBtn = document.getElementById('pause-remap');
@@ -1510,6 +1510,7 @@ function isGameInputBlocked() {
     fusionModal.style.display === 'flex' ||
     passiveModal.style.display === 'flex' ||
     metaModal.style.display === 'flex' ||
+    progressionScreen?.style.display === 'flex' ||
     Boolean(document.getElementById('level-up-modal')) ||
     Boolean(document.getElementById('enemy-stats-modal'))
   );
@@ -1902,7 +1903,7 @@ mainControlsBtn.addEventListener('click', openControlsModal);
 mainRemapBtn.addEventListener('click', openKeybindingsModal);
 mainSettingsBtn.addEventListener('click', openSettingsModal);
 mainMetaBtn.addEventListener('click', openMetaModal);
-languageToggleBtn?.addEventListener('click', toggleLanguageOptions);
+mainLanguageBtn.addEventListener('click', toggleLanguageOptions);
 // Submenu: Permanent Progression (opened by changing circle or character)
 progressionCirclesSelect.addEventListener('change', () => openProgressionScreen());
 progressionCharactersSelect.addEventListener('change', () => openProgressionScreen());
