@@ -37,10 +37,10 @@ test('shows the main menu in one column only after the five-second intro', async
   await page.clock.runFor(1);
   await expect(intro).toBeHidden();
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole('button', { name: 'Start New Game' })).toBeFocused();
+  await expect(menu.getByRole('button', { name: 'Play' })).toBeFocused();
 
   const buttons = menu.getByRole('button');
-  await expect(buttons).toHaveCount(7);
+  await expect(buttons).toHaveCount(5);
   const boxes = await Promise.all((await buttons.all()).map((button) => button.boundingBox()));
   for (let i = 1; i < boxes.length; i++) {
     const previous = boxes[i - 1];
@@ -51,8 +51,9 @@ test('shows the main menu in one column only after the five-second intro', async
   }
 
   await expect(hud).toBeHidden();
-  await menu.getByRole('button', { name: 'Start New Game' }).click();
+  await menu.getByRole('button', { name: 'Play' }).click();
   await expect(hud).toBeHidden();
+  await page.locator('#menu-start-run').click();
   await page.locator('#weapon-options .weapon-option').first().click();
   await page.clock.runFor(50);
   await expect(hud).toBeVisible();

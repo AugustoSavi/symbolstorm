@@ -31,10 +31,11 @@ test('wake lock is requested while a run is active and released when paused', as
 
   // On the main menu there is no active run: the wake lock is never requested.
   await page.waitForTimeout(300);
+  // Start a run from the menu and pick the first offered weapon.
+  await page.locator('#menu-play').click();
   expect(await page.evaluate(() => window.__wakeLockCalls)).toEqual([]);
 
-  // Start a run from the menu and pick the first offered weapon.
-  await page.locator('#main-start').click();
+  await page.locator('#menu-start-run').click();
   const modal = page.locator('#weapon-selection-modal');
   await expect(modal).toBeVisible();
   await modal.locator('.weapon-option').first().click();

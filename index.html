@@ -137,7 +137,21 @@
     <div id="main-menu" class="modal-overlay" style="display: none">
       <div class="modal-content">
         <h2>Symbolstorm</h2>
-        <p id="menu-choose-circle">Choose your circle:</p>
+        <div class="main-menu-actions">
+          <button id="menu-play" class="main-menu-btn">Jogar</button>
+          <button id="menu-progression" class="main-menu-btn">Progressão</button>
+          <button id="menu-extras" class="main-menu-btn">Extras</button>
+          <button id="menu-settings" class="main-menu-btn">Configurações</button>
+          <button id="menu-language" class="main-menu-btn">Idioma</button>
+        </div>
+        <p id="selector-status" role="status"></p>
+      </div>
+    </div>
+
+    <!-- Submenu: Nova Partida -->
+    <div id="menu-run-screen" class="modal-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2>Nova Partida</h2>
         <div class="menu-selectors">
           <label class="menu-selector">
             <span id="label-character">Character</span>
@@ -152,27 +166,9 @@
             <select id="main-difficulty"></select>
           </label>
         </div>
-        <p id="controller-hint" class="controller-hint">
-          Controller: D-pad or left stick up/down moves focus · A opens the focused selector or
-          confirms a choice · Left/right quick-switches · B goes back
-        </p>
-        <div id="selector-status" role="status"></div>
-        <p id="controller-status" class="controller-status" role="status" aria-live="polite">
-          No controller detected. Connect via USB or Bluetooth, then press a button on the
-          controller.
-        </p>
         <div class="main-menu-actions">
-          <button id="main-start" class="main-menu-btn">Start New Game</button>
-          <button id="main-stats" class="main-menu-btn">View Enemy Stats</button>
-          <button id="main-meta" class="main-menu-btn">Permanent Progression</button>
-          <button id="main-controls" class="main-menu-btn">Controls & Buttons</button>
-          <button id="main-remap" class="main-menu-btn">Remap Controls</button>
-          <button id="main-settings" class="main-menu-btn">Settings</button>
-          <button id="language-toggle" class="main-menu-btn">Language</button>
-        </div>
-        <div id="language-options" style="display: none;">
-          <button id="language-en" class="main-menu-btn">English</button>
-          <button id="language-pt" class="main-menu-btn">Português</button>
+          <button id="menu-start-run" class="main-menu-btn">Iniciar Partida</button>
+          <button id="menu-back-run" class="main-menu-btn">Voltar ao Menu</button>
         </div>
       </div>
     </div>
@@ -193,70 +189,19 @@
           </label>
         </div>
         <div class="main-menu-actions">
+          <button id="progression-shop" class="main-menu-btn">Loja de Progressão</button>
           <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
         </div>
       </div>
     </div>
 
-    <!-- Submenu: Estatísticas -->
-    <div id="menu-stats-screen" class="modal-overlay" style="display: none;">
+    <!-- Submenu: Extras -->
+    <div id="menu-extras-screen" class="modal-overlay" style="display: none;">
       <div class="modal-content">
-        <h2>Estatísticas</h2>
-        <p>Visão geral das estatísticas dos inimigos e do jogador.</p>
-        <div class="menu-selectors">
-          <label class="menu-selector">
-            <span>Categoria</span>
-            <select id="stats-category"></select>
-          </label>
-          <label class="menu-selector">
-            <span>Detalhes</span>
-            <select id="stats-detail"></select>
-          </label>
-        </div>
+        <h2>Extras</h2>
         <div class="main-menu-actions">
-          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Submenu: Controles -->
-    <div id="menu-controls-screen" class="modal-overlay" style="display: none;">
-      <div class="modal-content">
-        <h2>Controles</h2>
-        <p>Guia completo sobre os controles do jogo.</p>
-        <div class="menu-selectors">
-          <label class="menu-selector">
-            <span>Tipo</span>
-            <select id="controls-type"></select>
-          </label>
-          <label class="menu-selector">
-            <span>Opção</span>
-            <select id="controls-option"></select>
-          </label>
-        </div>
-        <div class="main-menu-actions">
-          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Submenu: Remapeamento -->
-    <div id="menu-remap-screen" class="modal-overlay" style="display: none;">
-      <div class="modal-content">
-        <h2>Remapeamento de Controles</h2>
-        <p>Personalize os controles conforme sua preferência.</p>
-        <div class="menu-selectors">
-          <label class="menu-selector">
-            <span>Entrada</span>
-            <select id="remap-input"></select>
-          </label>
-          <label class="menu-selector">
-            <span>Nova Função</span>
-            <select id="remap-function"></select>
-          </label>
-        </div>
-        <div class="main-menu-actions">
-          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
+          <button id="extras-stats" class="main-menu-btn">Estatísticas de Inimigos</button>
+          <button id="extras-back" class="main-menu-btn">Voltar ao Menu</button>
         </div>
       </div>
     </div>
@@ -265,10 +210,9 @@
     <div id="menu-settings-screen" class="modal-overlay" style="display: none;">
       <div class="modal-content">
         <h2>Configurações</h2>
-        <p>Personalize o jogo conforme suas preferências.</p>
         <div class="menu-selectors">
           <label class="menu-selector">
-            <span id="menu-settings-sound-label">Som</span>
+            <span>Som</span>
             <select id="menu-settings-sound"></select>
           </label>
           <label class="menu-selector">
@@ -277,7 +221,9 @@
           </label>
         </div>
         <div class="main-menu-actions">
-          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
+          <button id="settings-controls" class="main-menu-btn">Controles & Botões</button>
+          <button id="settings-remap" class="main-menu-btn">Remapear Controles</button>
+          <button id="settings-back" class="main-menu-btn">Voltar ao Menu</button>
         </div>
       </div>
     </div>
@@ -294,11 +240,13 @@
           </label>
         </div>
         <div class="main-menu-actions">
-          <button id="progression-back" class="main-menu-btn">Voltar ao Menu</button>
+          <button id="language-back" class="main-menu-btn">Voltar ao Menu</button>
         </div>
       </div>
     </div>
 
+    <!-- Run Selector dialog -->
+    </div>
 
     <!-- Run Selector dialog -->
     <dialog id="run-selector-dialog" class="modal-content" aria-labelledby="run-selector-title">

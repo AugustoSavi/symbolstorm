@@ -91,18 +91,35 @@ window.addEventListener('resize', handleResize);
 // ---------------------------------------------------------------------------
 
 const mainMenu = document.getElementById('main-menu');
-const mainStartBtn = document.getElementById('main-start');
-const mainStatsBtn = document.getElementById('main-stats');
-const mainControlsBtn = document.getElementById('main-controls');
-const mainSettingsBtn = document.getElementById('main-settings');
-const mainMetaBtn = document.getElementById('main-meta');
-const mainLanguageBtn = document.getElementById('language-toggle');
+const mainPlayBtn = document.getElementById('menu-play');
+const mainProgressionBtn = document.getElementById('menu-progression');
+const mainExtrasBtn = document.getElementById('menu-extras');
+const mainSettingsBtn = document.getElementById('menu-settings');
+const mainLanguageBtn = document.getElementById('menu-language');
 const mainCharacterSelect = document.getElementById('main-character');
 const mainBiomeSelect = document.getElementById('main-biome');
 const mainDifficultySelect = document.getElementById('main-difficulty');
 const selectorStatus = document.getElementById('selector-status');
 const runSelectorDialog = document.getElementById('run-selector-dialog');
+// Submenu screens
+const runScreen = document.getElementById('menu-run-screen');
+const menuStartRunBtn = document.getElementById('menu-start-run');
+const menuBackRunBtn = document.getElementById('menu-back-run');
+const extrasScreen = document.getElementById('menu-extras-screen');
+const extrasStatsBtn = document.getElementById('extras-stats');
+const settingsControlsBtn = document.getElementById('settings-controls');
+const settingsRemapBtn = document.getElementById('settings-remap');
+const extrasBackBtn = document.getElementById('extras-back');
+const settingsScreen = document.getElementById('menu-settings-screen');
+const settingsBackBtn = document.getElementById('settings-back');
+const languageScreen = document.getElementById('menu-language-screen');
+const languageBackBtn = document.getElementById('language-back');
 
+const progressionScreen = document.getElementById('menu-progression-screen');
+const progressionBackBtn = document.getElementById('progression-back');
+const progressionCirclesSelect = document.getElementById('progression-circles');
+const progressionCharactersSelect = document.getElementById('progression-characters');
+const progressionShopBtn = document.getElementById('progression-shop');
 const weaponModal = document.getElementById('weapon-selection-modal');
 const optionsContainer = document.getElementById('weapon-options');
 const cancelBtn = document.getElementById('modal-cancel');
@@ -146,14 +163,6 @@ const metaList = document.getElementById('meta-list');
 const metaCloseBtn = document.getElementById('meta-close');
 
 const controllerStatus = document.getElementById('controller-status');
-
-// Submenu screens
-const progressionScreen = document.getElementById('menu-progression-screen');
-const progressionCirclesSelect = document.getElementById('progression-circles');
-const progressionCharactersSelect = document.getElementById('progression-characters');
-const backToMainBtn = document.getElementById('progression-back');
-
-const mainRemapBtn = document.getElementById('main-remap');
 const pauseRemapBtn = document.getElementById('pause-remap');
 const keybindingsModal = document.getElementById('keybindings-modal');
 const keybindingsConnection = document.getElementById('keybindings-connection');
@@ -399,54 +408,108 @@ function closeAllTransientModals() {
  * Uses fallback (English) if a key is missing.
  */
 function applyTranslations() {
-  mainStartBtn.textContent = i18nT('menu.start');
-  mainStatsBtn.textContent = i18nT('menu.stats');
-  mainMetaBtn.textContent = i18nT('menu.progression');
-  mainControlsBtn.textContent = i18nT('menu.controls');
-  mainRemapBtn.textContent = i18nT('menu.remap');
+  mainPlayBtn.textContent = i18nT('menu.play');
+  mainProgressionBtn.textContent = i18nT('menu.progression');
+  mainExtrasBtn.textContent = i18nT('menu.extras');
   mainSettingsBtn.textContent = i18nT('menu.settings');
+  mainLanguageBtn.textContent = i18nT('menu.language');
 
-  // Language label on the toggle button
-  const langToggle = document.getElementById('language-toggle');
-  if (langToggle) langToggle.textContent = i18nT('menu.language');
+  // Submenu back buttons
+  if (menuBackRunBtn) menuBackRunBtn.textContent = i18nT('menu.back');
+  if (progressionBackBtn) progressionBackBtn.textContent = i18nT('menu.back');
+  if (extrasBackBtn) extrasBackBtn.textContent = i18nT('menu.back');
+  if (settingsBackBtn) settingsBackBtn.textContent = i18nT('menu.back');
+  if (languageBackBtn) languageBackBtn.textContent = i18nT('menu.back');
+  if (settingsControlsBtn) settingsControlsBtn.textContent = i18nT('menu.controls');
+  if (settingsRemapBtn) settingsRemapBtn.textContent = i18nT('menu.remap');
 
   // Main menu selectors and helper text
-  const chooseCircle = document.getElementById('menu-choose-circle');
-  if (chooseCircle) chooseCircle.textContent = i18nT('menu.chooseCircle');
   const labelCharacter = document.getElementById('label-character');
   if (labelCharacter) labelCharacter.textContent = i18nT('menu.character');
   const labelBiome = document.getElementById('label-biome');
   if (labelBiome) labelBiome.textContent = i18nT('menu.biome');
   const labelDifficulty = document.getElementById('label-difficulty');
   if (labelDifficulty) labelDifficulty.textContent = i18nT('menu.difficulty');
-  const controllerHint = document.getElementById('controller-hint');
-  if (controllerHint) controllerHint.textContent = i18nT('menu.controllerHint');
-  const controllerStatusEl = document.getElementById('controller-status');
-  if (controllerStatusEl) controllerStatusEl.textContent = i18nT('menu.controllerStatus');
 }
 
-/** Toggle the visibility of the language options panel. */
-function toggleLanguageOptions() {
-  const langOptions = document.getElementById('language-options');
-  if (!langOptions) return;
-  const isVisible = langOptions.style.display === 'block';
-  langOptions.style.display = isVisible ? 'none' : 'block';
+/** Set the language, load translations for that language, and update all UI text */
+async function setLanguage(lang) {
+  await i18nSetLang(lang);
+  applyTranslations();
+}
+
+/** Initialize i18n and apply translations after language is loaded */
+(async () => {
+  await i18nInit();
+  i18nSetLang(localStorage.getItem('symbolstorm-lang') || 'en');
+  applyTranslations();
+})();
+
+/** Hide all submenu screens. */
+function hideAllSubmenus() {
+  [runScreen, progressionScreen, extrasScreen, settingsScreen, languageScreen].forEach((screen) => {
+    if (screen) screen.style.display = 'none';
+  });
+}
+
+/** Close the currently visible submenu and return to the main menu. */
+function closeCurrentSubmenu() {
+  hideAllSubmenus();
+  showMainMenu();
+}
+
+/** Open the run setup submenu. */
+function openRunScreen() {
+  hideMainMenu();
+  runScreen.style.display = 'flex';
+  refreshMenuOptions();
+  menuStartRunBtn?.focus({ preventScroll: true });
 }
 
 /** Open the Permanent Progression submenu screen. */
 function openProgressionScreen() {
-  if (!progressionScreen) return;
   hideMainMenu();
   progressionScreen.style.display = 'flex';
   progressFillProgressionSelects();
   progressionCirclesSelect?.focus({ preventScroll: true });
 }
 
-/** Close the progression submenu and return to the main menu. */
-function closeProgressionScreen() {
-  if (!progressionScreen) return;
-  progressionScreen.style.display = 'none';
-  showMainMenu();
+/** Open the extras submenu screen. */
+function openExtrasScreen() {
+  hideMainMenu();
+  extrasScreen.style.display = 'flex';
+  extrasStatsBtn?.focus({ preventScroll: true });
+}
+
+/** Open the settings submenu screen. */
+function openSettingsScreen() {
+  hideMainMenu();
+  settingsScreen.style.display = 'flex';
+  syncSettingsScreenControls();
+  settingsBackBtn?.focus({ preventScroll: true });
+}
+
+/** Sync the settings submenu controls with current settings state. */
+function syncSettingsScreenControls() {
+  if (!settingsScreen) return;
+  const soundSelect = document.getElementById('menu-settings-sound');
+  if (soundSelect) {
+    if (soundSelect.options.length === 0) {
+      soundSelect.innerHTML = '<option value="on">On</option><option value="off">Off</option>';
+    }
+    soundSelect.value = settings.soundEnabled ? 'on' : 'off';
+  }
+  const volumeRange = document.getElementById('menu-settings-volume');
+  if (volumeRange) {
+    volumeRange.value = String(Math.round(settings.volume * 100));
+  }
+}
+
+/** Open the language submenu screen. */
+function openLanguageScreen() {
+  hideMainMenu();
+  languageScreen.style.display = 'flex';
+  languageBackBtn?.focus({ preventScroll: true });
 }
 
 /** Populate progression select lists from available catalog data. */
@@ -470,43 +533,25 @@ function progressFillProgressionSelects() {
   });
 }
 
-/* Close the progression submenu and return to the main menu. */
-backToMainBtn.addEventListener('click', () => {
-  closeProgressionScreen();
-});
-
-/** Set the language, load translations for that language, and update all UI text */
-async function setLanguage(lang) {
-  await i18nSetLang(lang);
-  applyTranslations();
-  toggleLanguageOptions();
-}
-
-/** Initialize i18n and apply translations after language is loaded */
-(async () => {
-  await i18nInit();
-  i18nSetLang(localStorage.getItem('symbolstorm-lang') || 'en');
-  applyTranslations();
-})();
-
 function showMainMenu() {
   stopLoop();
   resetInput();
   closeAllTransientModals();
+  hideAllSubmenus();
   mainMenu.style.display = 'flex';
   selectorStatus.textContent = '';
   refreshMenuOptions();
   updateRunUiVisibility();
   applyTranslations();
   syncWakeLock();
-  mainStartBtn.focus({ preventScroll: true });
+  mainPlayBtn?.focus({ preventScroll: true });
 }
 
 function hideMainMenu() {
   mainMenu.style.display = 'none';
 }
 
-const INTRO_DURATION_MS = 5000;
+const INTRO_DURATION_MS = 1500;
 
 /** Draw the intro and reveal the menu independently of CSS motion settings. */
 function startLoadingSequence() {
@@ -558,12 +603,14 @@ function startNewGame() {
     unlockedFusions: meta.unlockedFusions,
   });
   hideMainMenu();
+  hideAllSubmenus();
   startRunMusic();
   showWeaponSelectionModal(game.generateStartingWeaponOptions());
 }
 
 function showEnemyStats() {
-  if (mainMenu.style.display !== 'flex') return;
+  const menuVisible = mainMenu.style.display === 'flex' || extrasScreen?.style.display === 'flex';
+  if (!menuVisible) return;
   if (document.getElementById('enemy-stats-modal')) return;
 
   const modal = document.createElement('div');
@@ -616,7 +663,7 @@ function showEnemyStats() {
   const closeBtn = modal.querySelector('#close-stats');
   const close = () => {
     modal.remove();
-    mainStatsBtn.focus();
+    extrasStatsBtn?.focus();
   };
   closeBtn.addEventListener('click', close);
   closeBtn.focus();
@@ -642,7 +689,7 @@ function openControlsModal() {
 
 function closeControlsModal() {
   controlsModal.style.display = 'none';
-  if (mainMenu.style.display === 'flex') mainControlsBtn.focus();
+  if (mainMenu.style.display === 'flex') settingsControlsBtn?.focus();
   else if (pauseModal.style.display === 'flex') pauseControlsBtn.focus();
 }
 
@@ -840,7 +887,7 @@ function openKeybindingsModal() {
 function closeKeybindingsModal() {
   cancelBindingCapture();
   keybindingsModal.style.display = 'none';
-  if (mainMenu.style.display === 'flex') mainRemapBtn.focus();
+  if (mainMenu.style.display === 'flex') settingsRemapBtn?.focus();
   else if (pauseModal.style.display === 'flex') pauseRemapBtn.focus();
 }
 
@@ -921,7 +968,7 @@ function openMetaModal() {
 function closeMetaModal() {
   metaModal.style.display = 'none';
   refreshMenuOptions();
-  if (mainMenu.style.display === 'flex') mainMetaBtn.focus();
+  if (mainMenu.style.display === 'flex') mainProgressionBtn?.focus();
 }
 
 // ---------------------------------------------------------------------------
@@ -1501,6 +1548,11 @@ function updateInputFromKeys() {
 function isGameInputBlocked() {
   return (
     mainMenu.style.display === 'flex' ||
+    runScreen?.style.display === 'flex' ||
+    progressionScreen?.style.display === 'flex' ||
+    extrasScreen?.style.display === 'flex' ||
+    settingsScreen?.style.display === 'flex' ||
+    languageScreen?.style.display === 'flex' ||
     weaponModal.style.display === 'flex' ||
     goOverModal.style.display === 'flex' ||
     pauseModal.style.display === 'flex' ||
@@ -1510,7 +1562,6 @@ function isGameInputBlocked() {
     fusionModal.style.display === 'flex' ||
     passiveModal.style.display === 'flex' ||
     metaModal.style.display === 'flex' ||
-    progressionScreen?.style.display === 'flex' ||
     Boolean(document.getElementById('level-up-modal')) ||
     Boolean(document.getElementById('enemy-stats-modal'))
   );
@@ -1672,6 +1723,11 @@ function getVisibleGamepadOverlay() {
     pauseModal,
     weaponModal,
     passiveModal,
+    runScreen,
+    progressionScreen,
+    extrasScreen,
+    settingsScreen,
+    languageScreen,
     mainMenu,
   ];
   return candidates.find((element) => element && element.style.display === 'flex') ?? null;
@@ -1897,19 +1953,36 @@ actionInteractBtn?.addEventListener('click', () => {
 // UI wiring
 // ---------------------------------------------------------------------------
 
-mainStartBtn.addEventListener('click', startNewGame);
-mainStatsBtn.addEventListener('click', showEnemyStats);
-mainControlsBtn.addEventListener('click', openControlsModal);
-mainRemapBtn.addEventListener('click', openKeybindingsModal);
-mainSettingsBtn.addEventListener('click', openSettingsModal);
-mainMetaBtn.addEventListener('click', openMetaModal);
-mainLanguageBtn.addEventListener('click', toggleLanguageOptions);
-// Submenu: Permanent Progression (opened by changing circle or character)
-progressionCirclesSelect.addEventListener('change', () => openProgressionScreen());
-progressionCharactersSelect.addEventListener('change', () => openProgressionScreen());
-document.getElementById('language-en')?.addEventListener('click', () => setLanguage('en'));
-document.getElementById('language-pt')?.addEventListener('click', () => setLanguage('pt'));
+mainPlayBtn.addEventListener('click', openRunScreen);
+mainProgressionBtn.addEventListener('click', openProgressionScreen);
+mainExtrasBtn.addEventListener('click', openExtrasScreen);
+mainSettingsBtn.addEventListener('click', openSettingsScreen);
+mainLanguageBtn.addEventListener('click', openLanguageScreen);
+progressionShopBtn.addEventListener('click', openMetaModal);
 controlsCloseBtn.addEventListener('click', closeControlsModal);
+
+// Submenu back buttons
+menuBackRunBtn?.addEventListener('click', closeCurrentSubmenu);
+progressionBackBtn?.addEventListener('click', closeCurrentSubmenu);
+extrasBackBtn?.addEventListener('click', closeCurrentSubmenu);
+settingsBackBtn?.addEventListener('click', closeCurrentSubmenu);
+languageBackBtn?.addEventListener('click', closeCurrentSubmenu);
+
+// Language submenu select
+const languageSelect = document.getElementById('language-select');
+if (languageSelect) {
+  languageSelect.innerHTML = `
+    <option value="en" ${localStorage.getItem('symbolstorm-lang') === 'en' ? 'selected' : ''}>English</option>
+    <option value="pt" ${localStorage.getItem('symbolstorm-lang') === 'pt' ? 'selected' : ''}>Português</option>
+`;
+  languageSelect.addEventListener('change', () => setLanguage(languageSelect.value));
+}
+
+// Submenu actions
+menuStartRunBtn?.addEventListener('click', startNewGame);
+extrasStatsBtn?.addEventListener('click', showEnemyStats);
+settingsControlsBtn?.addEventListener('click', openControlsModal);
+settingsRemapBtn?.addEventListener('click', openKeybindingsModal);
 settingsCloseBtn.addEventListener('click', closeSettingsModal);
 keybindingsCloseBtn.addEventListener('click', closeKeybindingsModal);
 keybindingsResetBtn.addEventListener('click', () => {
@@ -1941,6 +2014,30 @@ settingsVolume.addEventListener('input', () => {
   settingsVolumeValue.textContent = `${Math.round(settings.volume * 100)}%`;
   persistSettings();
 });
+
+// Settings submenu controls
+const menuSettingsSound = document.getElementById('menu-settings-sound');
+const menuSettingsVolume = document.getElementById('menu-settings-volume');
+if (menuSettingsSound) {
+  if (menuSettingsSound.options.length === 0) {
+    menuSettingsSound.innerHTML = '<option value="on">On</option><option value="off">Off</option>';
+  }
+  menuSettingsSound.value = settings.soundEnabled ? 'on' : 'off';
+  menuSettingsSound.addEventListener('change', (e) => {
+    settings = { ...settings, soundEnabled: e.target.value === 'on' };
+    persistSettings();
+  });
+}
+if (menuSettingsVolume) {
+  menuSettingsVolume.value = String(Math.round(settings.volume * 100));
+  menuSettingsVolume.addEventListener('input', (e) => {
+    const volume = Number.parseInt(e.target.value, 10) / 100;
+    if (Number.isFinite(volume)) {
+      settings = { ...settings, volume };
+      persistSettings();
+    }
+  });
+}
 
 // Clicking the dimmed backdrop closes informational overlays.
 for (const [modal, close] of [

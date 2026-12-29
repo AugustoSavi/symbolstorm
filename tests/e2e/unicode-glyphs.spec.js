@@ -70,7 +70,8 @@ test.describe('ASCII and Unicode glyphs', () => {
     await seedMeta(page, { unlockedCharacters: ['wanderer', 'oracle'] });
     await expect(page.locator('#main-character option[value="oracle"]')).toBeEnabled();
     await page.locator('#main-character').selectOption('oracle');
-    await page.locator('#main-start').click();
+    await page.locator('#menu-play').click();
+    await page.locator('#menu-start-run').click();
     const modal = page.locator('#weapon-selection-modal');
     await expect(modal).toBeVisible();
     await page.locator('#weapon-options .weapon-option').first().click();

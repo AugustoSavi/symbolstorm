@@ -9,8 +9,6 @@ import {
   expectStopped,
 } from './helpers.js';
 
-const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false };
-
 async function installMockGamepad(page, { connectAtStart = false } = {}) {
   await page.addInitScript((startConnected) => {
     const createPad = () => ({
@@ -32,24 +30,27 @@ async function installMockGamepad(page, { connectAtStart = false } = {}) {
 }
 
 test.describe('Controller support', () => {
+  const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, hasTouch: false };
   test.use(DESKTOP);
 
   test('auto-detects a controller connection and shows default bindings', async ({ page }) => {
     await installMockGamepad(page);
     await page.goto('/');
     await expect(page.locator('#main-menu')).toBeVisible();
-    await expect(page.locator('#controller-status')).toContainText('No controller detected');
+    await expect(page.locator('#keybindings-connection')).toContainText('No controller detected');
 
     await page.evaluate(() => {
       window.__mockGamepads = [window.__mockPad];
       window.dispatchEvent(new Event('gamepadconnected'));
     });
-    await expect(page.locator('#controller-status')).toContainText(
+    await expect(page.locator('#keybindings-connection')).toContainText(
       'Controller connected: Microsoft Corporation Controller',
     );
-    await expect(page.locator('#controller-status')).toHaveClass(/connected/);
+    await expect(page.locator('#keybindings-connection')).toHaveClass(/connected/);
 
-    await page.locator('#main-remap').click();
+    await page.locator('#menu-settings').click();
+    await expect(page.locator('#menu-settings-screen')).toBeVisible();
+    await page.locator('#settings-remap').click();
     const modal = page.locator('#keybindings-modal');
     await expect(modal).toBeVisible();
     await expect(page.locator('#keybindings-connection')).toContainText(
@@ -118,13 +119,14 @@ test.describe('Controller support', () => {
   test('controller D-pad, A and B navigate menus and start a run', async ({ page }) => {
     await installMockGamepad(page, { connectAtStart: true });
     await page.goto('/');
+
     // Wait for the game to initialize and the main menu to become visible.
     await page.waitForFunction('document.getElementById("main-menu").style.display === "flex"', {
       timeout: 5000,
     });
     // Give the game a moment to create the player and run loop.
     await page.waitForTimeout(2000);
-    await expect(page.locator('#main-start')).toBeFocused();
+    await expect(page.locator('#menu-play')).toBeFocused();
 
     const pressButton = async (index) => {
       await page.evaluate((buttonIndex) => {
@@ -147,16 +149,23 @@ test.describe('Controller support', () => {
     };
 
     // D-pad navigates the main menu, and A activates the focused button.
-    await expect(page.locator('#main-start')).toBeFocused();
+    await expect(page.locator('#menu-play')).toBeFocused();
     await pressButton(13);
-    await expect(page.locator('#main-stats')).toBeFocused();
+    await expect(page.locator('#menu-progression')).toBeFocused();
     await pressButton(12);
-    await expect(page.locator('#main-start')).toBeFocused();
+    await expect(page.locator('#menu-play')).toBeFocused();
     await pressButton(0);
+    // A on Play opens the run setup submenu; focus lands on #menu-start-run.
+    await expect(page.locator('#menu-run-screen')).toBeVisible();
+    await expect(page.locator('#menu-start-run')).toBeFocused();
+    await pressButton(0);
+    // Wait for the weapon selection modal to appear after starting the run
+    await page.waitForSelector('#weapon-selection-modal', { timeout: 10000 });
     await expect(page.locator('#weapon-selection-modal')).toBeVisible();
     await expect(page.locator('#weapon-options .weapon-option').first()).toBeFocused();
     await pressButton(0);
     await expect(page.locator('#weapon-selection-modal')).toBeHidden();
+    await expect(page.locator('#menu-run-screen')).toBeHidden();
 
     await pressButton(9);
     await expect(page.locator('#pause-modal')).toBeVisible();
@@ -216,7 +225,7 @@ test.describe('Controller support', () => {
       timeout: 5000,
     });
     await page.waitForTimeout(100);
-    await expect(page.locator('#main-start')).toBeFocused();
+    await expect(page.locator('#menu-play')).toBeFocused();
 
     const pressButton = async (index) => {
       await page.evaluate((buttonIndex) => {
@@ -229,7 +238,12 @@ test.describe('Controller support', () => {
       await page.waitForTimeout(200);
     };
 
-    // From Start, D-pad up moves to Difficulty.
+    // Open the run submenu; focus lands on #menu-start-run.
+    await pressButton(0);
+    await expect(page.locator('#menu-run-screen')).toBeVisible();
+    await expect(page.locator('#menu-start-run')).toBeFocused();
+
+    // D-pad up moves from Start to Difficulty.
     await pressButton(12);
     await expect(page.locator('#main-difficulty')).toBeFocused();
     await expect(page.locator('#main-difficulty')).toHaveValue('normal');
@@ -275,10 +289,11 @@ test.describe('Controller support', () => {
     await expect(page.locator('#main-character')).toHaveValue('warden');
 
     // Starting the run uses the controller-selected values.
+    // From character (index 0), down 3 times lands on #menu-start-run (index 3).
     await pressButton(13);
     await pressButton(13);
     await pressButton(13);
-    await expect(page.locator('#main-start')).toBeFocused();
+    await expect(page.locator('#menu-start-run')).toBeFocused();
     await pressButton(0);
     await expect(page.locator('#weapon-selection-modal')).toBeVisible();
     await pressButton(0);
@@ -330,7 +345,10 @@ test.describe('Controller support', () => {
 
     await page.goto('/');
     await page.clock.runFor(5000);
-    await expect(page.locator('#main-start')).toBeFocused();
+    await expect(page.locator('#menu-play')).toBeFocused();
+    // Open the run submenu; focus lands on #menu-start-run.
+    await pressButton(0);
+    await expect(page.locator('#menu-run-screen')).toBeVisible();
     await tilt(0, -1);
     await expect(difficulty).toBeFocused();
     await tilt(1, 0);
@@ -366,7 +384,10 @@ test.describe('Controller support', () => {
     });
     await page.reload();
     await page.clock.runFor(5000);
-    await expect(page.locator('#main-start')).toBeFocused();
+    await expect(page.locator('#menu-play')).toBeFocused();
+    // Open the run submenu; focus lands on #menu-start-run.
+    await pressButton(0);
+    await expect(page.locator('#menu-run-screen')).toBeVisible();
     await tilt(0, -1);
     await expect(difficulty).toBeFocused();
     await tilt(1, 0, 500);
@@ -387,7 +408,9 @@ test.describe('Controller support', () => {
     await installMockGamepad(page, { connectAtStart: true });
     await page.goto('/');
     await expect(page.locator('#main-menu')).toBeVisible();
-    await page.locator('#main-remap').click();
+    await page.locator('#menu-settings').click();
+    await expect(page.locator('#menu-settings-screen')).toBeVisible();
+    await page.locator('#settings-remap').click();
     const modal = page.locator('#keybindings-modal');
     await expect(modal).toBeVisible();
 
@@ -437,12 +460,23 @@ test.describe('Controller support', () => {
 
     await page.reload();
     await expect(page.locator('#main-menu')).toBeVisible();
-    await page.locator('#main-remap').click();
+    await page.locator('#menu-settings').click();
+    await page.locator('#settings-remap').click();
     await expect(page.locator('.binding-keyboard[data-action="special"]')).toHaveText('R');
     await expect(page.locator('.binding-gamepad[data-action="special"]')).toHaveText('RB');
     await expect(page.locator('.binding-gamepad[data-action="pause"]')).toHaveText('Back');
+    await page.locator('#keybindings-reset').click();
+    await expect(page.locator('#keybindings-status')).toContainText('Controls reset to defaults.');
+    const reset = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('symbolstorm:controls') ?? '{}'),
+    );
+    expect(reset.special).toEqual({ key: 'Space', gamepadButton: 2 });
+    expect(reset.pause).toEqual({ key: 'Escape', gamepadButton: 9 });
+
     await page.locator('#keybindings-close').click();
     await expect(modal).toBeHidden();
+    await page.locator('#settings-back').click();
+    await expect(page.locator('#main-menu')).toBeVisible();
 
     await startRunFromMenu(page, { strongest: true });
     await expect(page.locator('#hud')).toContainText('Energy:');
@@ -450,25 +484,27 @@ test.describe('Controller support', () => {
     await expect(page.locator('#hud')).toContainText('Energy:');
 
     await page.evaluate(() => {
-      window.__mockPad.buttons[8] = { pressed: true, value: 1 };
+      window.__mockPad.buttons[9] = { pressed: true, value: 1 };
     });
+    await page.waitForTimeout(200);  // allow modal to appear
     await expect(page.locator('#pause-modal')).toBeVisible();
     await page.evaluate(() => {
-      window.__mockPad.buttons[8] = { pressed: false, value: 0 };
+      window.__mockPad.buttons[9] = { pressed: false, value: 0 };
     });
     await page.locator('#pause-quit').click();
     await expect(page.locator('#main-menu')).toBeVisible();
 
-    await page.locator('#main-remap').click();
+    await page.locator('#menu-settings').click();
+    await page.locator('#settings-remap').click();
     await page.locator('#keybindings-reset').click();
     await expect(page.locator('.binding-keyboard[data-action="special"]')).toHaveText('Space');
     await expect(page.locator('.binding-gamepad[data-action="special"]')).toHaveText('X');
     await expect(page.locator('.binding-gamepad[data-action="pause"]')).toHaveText('Start');
     await expect(page.locator('#keybindings-status')).toContainText('Controls reset to defaults.');
-    const reset = await page.evaluate(() =>
+    const reset2 = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('symbolstorm:controls') ?? '{}'),
     );
-    expect(reset.special).toEqual({ key: 'Space', gamepadButton: 2 });
-    expect(reset.pause).toEqual({ key: 'Escape', gamepadButton: 9 });
+    expect(reset2.special).toEqual({ key: 'Space', gamepadButton: 2 });
+    expect(reset2.pause).toEqual({ key: 'Escape', gamepadButton: 9 });
   });
 });
