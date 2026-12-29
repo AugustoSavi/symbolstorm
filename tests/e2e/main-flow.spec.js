@@ -52,8 +52,11 @@ for (const screen of screens) {
     test('stats modal is above menu, closes, and does not duplicate', async ({ page }) => {
       await page.goto('/');
       await expect(page.locator('#main-menu')).toBeVisible();
+      await page.locator('#menu-extras').click();
+      const extras = page.locator('#menu-extras-screen');
+      await expect(extras).toBeVisible();
       for (let i = 0; i < 2; i += 1) {
-        await page.locator('#main-stats').click();
+        await page.locator('#extras-stats').click();
         const modal = page.locator('#enemy-stats-modal');
         await expect(modal).toHaveCount(1);
         await expect(modal).toBeVisible();
@@ -69,8 +72,11 @@ for (const screen of screens) {
         // Close before reopening: a real pointer must not click through the overlay.
         await page.locator('#close-stats').click();
         await expect(page.locator('#enemy-stats-modal')).toHaveCount(0);
-        await expect(page.locator('#main-menu')).toBeVisible();
+        await expect(extras).toBeVisible();
       }
+      // The back button returns to the main menu.
+      await page.locator('#extras-back').click();
+      await expect(page.locator('#main-menu')).toBeVisible();
     });
 
     test('weapon selection starts a rendered game and reports selected weapon in HUD', async ({

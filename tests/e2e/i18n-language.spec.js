@@ -11,56 +11,68 @@ test.describe('i18n language selector', () => {
   test.afterEach(async ({ page }) => {
     await page.evaluate(() => {
       localStorage.removeItem('symbolstorm-lang');
-      location.reload();
     });
   });
 
   test('main menu buttons render in English by default', async ({ page }) => {
     const menu = page.locator('#main-menu');
     await expect(menu).toBeVisible();
-    await expect(page.locator('#main-start')).toContainText('Start New Game');
-    await expect(page.locator('#main-settings')).toContainText('Settings');
-    await expect(page.locator('#main-meta')).toContainText('Permanent Progression');
-    await expect(page.locator('#main-remap')).toContainText('Remap Controls');
-    await expect(page.locator('#main-controls')).toContainText('Controls & Buttons');
-    await expect(page.locator('#main-stats')).toContainText('View Enemy Stats');
-  });
-
-  test('language toggle opens options panel', async ({ page }) => {
-    await page.locator('#language-toggle').click();
-    const panel = page.locator('#language-options');
-    await expect(panel).toBeVisible();
-    await expect(page.locator('#language-en')).toContainText('English');
-    await expect(page.locator('#language-pt')).toContainText('Português');
+    await expect(page.locator('#menu-play')).toContainText('Play');
+    await expect(page.locator('#menu-progression')).toContainText('Permanent Progression');
+    await expect(page.locator('#menu-extras')).toContainText('Extras');
+    await expect(page.locator('#menu-settings')).toContainText('Settings');
+    await expect(page.locator('#menu-language')).toContainText('Language');
   });
 
   test('switching to Portuguese updates all visible menu text', async ({ page }) => {
-    await page.locator('#language-toggle').click();
-    await page.locator('#language-pt').click();
+    await page.locator('#menu-language').click();
+    const select = page.locator('#language-select');
+    await expect(select).toBeVisible();
+    await expect(select).toHaveValue('en');
 
-    // Menu text should be Portuguese
-    await expect(page.locator('#main-start')).toContainText('Iniciar Nova Partida');
-    await expect(page.locator('#main-settings')).toContainText('Configurações');
-    await expect(page.locator('#main-meta')).toContainText('Progressão Permanente');
-    await expect(page.locator('#main-remap')).toContainText('Remapear Controles');
-    await expect(page.locator('#main-controls')).toContainText('Controles & Botões');
-    await expect(page.locator('#main-stats')).toContainText('Ver Estatísticas de Inimigos');
+    await select.selectOption('pt');
 
-    // Persistence: reload and verify language is kept
+    await expect(page.locator('#menu-play')).toContainText('Jogar');
+    await expect(page.locator('#menu-progression')).toContainText('Progressão Permanente');
+    await expect(page.locator('#menu-extras')).toContainText('Extras');
+    await expect(page.locator('#menu-settings')).toContainText('Configurações');
+    await expect(page.locator('#menu-language')).toContainText('Idioma');
+    // The back button is translated too.
+    await expect(page.locator('#language-back')).toContainText('Voltar ao Menu');
+
+    // Persistence: reload and verify the language is kept.
     await page.reload();
-    await expect(page.locator('#main-start')).toContainText('Iniciar Nova Partida');
+    await expect(page.locator('#main-menu')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#menu-play')).toContainText('Jogar');
   });
 
   test('switching back to English restores English text', async ({ page }) => {
-    // First switch to Portuguese
-    await page.locator('#language-toggle').click();
-    await page.locator('#language-pt').click();
-    await expect(page.locator('#main-start')).toContainText('Iniciar Nova Partida');
+    // First switch to Portuguese.
+    await page.locator('#menu-language').click();
+    await page.locator('#language-select').selectOption('pt');
+    await expect(page.locator('#menu-play')).toContainText('Jogar');
 
-    // Switch back to English
-    await page.locator('#language-toggle').click();
-    await page.locator('#language-en').click();
-    await expect(page.locator('#main-start')).toContainText('Start New Game');
-    await expect(page.locator('#main-settings')).toContainText('Settings');
+    // Switch back to English.
+    await page.locator('#language-select').selectOption('en');
+    await expect(page.locator('#menu-play')).toContainText('Play');
+    await expect(page.locator('#menu-settings')).toContainText('Settings');
+    await expect(page.locator('#language-back')).toContainText('Back to Main Menu');
+  });
+
+  test('every submenu back button is translated with the menu language', async ({ page }) => {
+    const openAndCheckBack = async (openButtonSelector, screenSelector, backSelector) => {
+      await page.locator(openButtonSelector).click();
+      await expect(page.locator(screenSelector)).toBeVisible();
+      await expect(page.locator(backSelector)).toContainText('Back to Main Menu');
+      await page.locator(backSelector).click();
+      await expect(page.locator(screenSelector)).toBeHidden();
+      await expect(page.locator('#main-menu')).toBeVisible();
+    };
+
+    await openAndCheckBack('#menu-play', '#menu-run-screen', '#menu-back-run');
+    await openAndCheckBack('#menu-progression', '#menu-progression-screen', '#progression-back');
+    await openAndCheckBack('#menu-extras', '#menu-extras-screen', '#extras-back');
+    await openAndCheckBack('#menu-settings', '#menu-settings-screen', '#settings-back');
+    await openAndCheckBack('#menu-language', '#menu-language-screen', '#language-back');
   });
 });

@@ -25,7 +25,8 @@ export async function startRun(page, options) {
 
 export async function startRunFromMenu(page, { strongest = false, freeze = false } = {}) {
   await expect(page.locator('#main-menu')).toBeVisible();
-  await page.locator('#main-start').click();
+  await page.locator('#menu-play').click();
+  await page.locator('#menu-start-run').click();
   const modal = page.locator('#weapon-selection-modal');
   await expect(modal).toBeVisible();
   const options = modal.locator('.weapon-option');

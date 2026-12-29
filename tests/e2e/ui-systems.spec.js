@@ -52,6 +52,10 @@ test.describe('Main menu guidance, selectors, and settings', () => {
     await page.goto('/');
     await expect(page.locator('#main-menu')).toBeVisible();
 
+    // Open the run submenu to access character, biome, and difficulty selectors.
+    await page.locator('#menu-play').click();
+    await expect(page.locator('#menu-run-screen')).toBeVisible();
+
     // Locked content is disabled and labelled by default.
     await expect(page.locator('#main-character option[value="wanderer"]')).toBeEnabled();
     await expect(page.locator('#main-character option[value="warden"]')).toBeDisabled();
@@ -71,7 +75,14 @@ test.describe('Main menu guidance, selectors, and settings', () => {
     await expect(page.locator('#main-difficulty option[value="normal"]')).toBeEnabled();
     await expect(page.locator('#main-difficulty option[value="veteran"]')).toBeDisabled();
 
-    await page.locator('#main-controls').click();
+    await page.locator('#menu-back-run').click();
+    await expect(page.locator('#main-menu')).toBeVisible();
+
+    await page.locator('#menu-settings').click();
+    const settingsScreen = page.locator('#menu-settings-screen');
+    await expect(settingsScreen).toBeVisible();
+
+    await page.locator('#settings-controls').click();
     const controls = page.locator('#controls-modal');
     await expect(controls).toBeVisible();
     await expect(controls).toContainText('Controls & Buttons');
@@ -92,30 +103,30 @@ test.describe('Main menu guidance, selectors, and settings', () => {
     }
     await page.locator('#controls-close').click();
     await expect(controls).toBeHidden();
+    await expect(settingsScreen).toBeVisible();
 
-    await page.locator('#main-settings').click();
-    const settings = page.locator('#settings-modal');
-    await expect(settings).toBeVisible();
-    await expect(page.locator('#settings-sound')).toBeChecked();
-    await expect(page.locator('#settings-volume-value')).toHaveText('25%');
-    await page.locator('#settings-sound').uncheck();
-    await page.locator('#settings-volume').fill('0.5');
-    await expect(page.locator('#settings-volume-value')).toHaveText('50%');
-    await page.locator('#settings-close').click();
-    await expect(settings).toBeHidden();
+    const soundSelect = page.locator('#menu-settings-sound');
+    await expect(soundSelect).toHaveValue('on');
+    const volumeRange = page.locator('#menu-settings-volume');
+    await expect(volumeRange).toHaveValue('25');
+    await soundSelect.selectOption('off');
+    await volumeRange.fill('50');
+    await page.locator('#settings-back').click();
+    await expect(page.locator('#main-menu')).toBeVisible();
 
     await page.reload();
     await expect(page.locator('#main-menu')).toBeVisible();
-    await page.locator('#main-settings').click();
-    await expect(page.locator('#settings-sound')).not.toBeChecked();
-    await expect(page.locator('#settings-volume')).toHaveValue('0.5');
-    await expect(page.locator('#settings-volume-value')).toHaveText('50%');
+    await page.locator('#menu-settings').click();
+    await expect(settingsScreen).toBeVisible();
+    await expect(soundSelect).toHaveValue('off');
+    await expect(volumeRange).toHaveValue('50');
   });
 
   test('permanent progression purchase unlocks content and persists', async ({ page }) => {
     await seedMeta(page, { fragments: 100, cores: 10, essence: 5 });
 
-    await page.locator('#main-meta').click();
+    await page.locator('#menu-progression').click();
+    await page.locator('#progression-shop').click();
     const meta = page.locator('#meta-modal');
     await expect(meta).toBeVisible();
     await expect(page.locator('#meta-currencies')).toContainText('Gold: 0');
@@ -133,6 +144,10 @@ test.describe('Main menu guidance, selectors, and settings', () => {
 
     await page.locator('#meta-close').click();
     await expect(meta).toBeHidden();
+    await page.locator('#progression-back').click();
+    await expect(page.locator('#main-menu')).toBeVisible();
+    await page.locator('#menu-play').click();
+    await expect(page.locator('#menu-run-screen')).toBeVisible();
     await expect(page.locator('#main-character option[value="warden"]')).toBeEnabled();
     await page.locator('#main-character').selectOption('warden');
 
@@ -143,7 +158,7 @@ test.describe('Main menu guidance, selectors, and settings', () => {
     expect(stored.unlockedCharacters).toContain('warden');
     expect(stored.unlocks).toContain('character-warden');
 
-    await page.locator('#main-start').click();
+    await page.locator('#menu-start-run').click();
     await expect(page.locator('#weapon-selection-modal')).toBeVisible();
     await page.locator('#weapon-options .weapon-option').first().click();
     await expect(page.locator('#hud')).toContainText('Character: Warden');
@@ -173,10 +188,12 @@ test.describe('Main menu guidance, selectors, and settings', () => {
       unlockedDifficulties: ['normal', 'veteran', 'nightmare'],
     });
 
+    await page.locator('#menu-play').click();
+    await expect(page.locator('#menu-run-screen')).toBeVisible();
     await page.locator('#main-character').selectOption('caster');
     await page.locator('#main-biome').selectOption('circle-7-violence');
     await page.locator('#main-difficulty').selectOption('veteran');
-    await page.locator('#main-start').click();
+    await page.locator('#menu-start-run').click();
     await expect(page.locator('#weapon-selection-modal')).toBeVisible();
     await page.locator('#weapon-options .weapon-option').first().click();
 
@@ -190,7 +207,8 @@ test.describe('Main menu guidance, selectors, and settings', () => {
   test('buys a circle map with gold and starts a run on that map', async ({ page }) => {
     await seedMeta(page, { gold: 500 });
 
-    await page.locator('#main-meta').click();
+    await page.locator('#menu-progression').click();
+    await page.locator('#progression-shop').click();
     const meta = page.locator('#meta-modal');
     await expect(meta).toBeVisible();
     await expect(page.locator('#meta-currencies')).toContainText('Gold: 500');
@@ -204,9 +222,6 @@ test.describe('Main menu guidance, selectors, and settings', () => {
 
     await page.locator('#meta-close').click();
     await expect(meta).toBeHidden();
-    const mapOption = page.locator('#main-biome option[value="circle-8-fraud"]');
-    await expect(mapOption).toBeEnabled();
-    await page.locator('#main-biome').selectOption('circle-8-fraud');
 
     const stored = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('symbolstorm:meta') ?? '{}'),
@@ -215,7 +230,15 @@ test.describe('Main menu guidance, selectors, and settings', () => {
     expect(stored.unlockedBiomes).toContain('circle-8-fraud');
     expect(stored.unlocks).toContain('map-circle-8-fraud');
 
-    await page.locator('#main-start').click();
+    // Return to the main menu, open the run submenu, then pick the new map.
+    await page.locator('#progression-back').click();
+    await expect(page.locator('#main-menu')).toBeVisible();
+    await page.locator('#menu-play').click();
+    await expect(page.locator('#menu-run-screen')).toBeVisible();
+    const mapOption = page.locator('#main-biome option[value="circle-8-fraud"]');
+    await expect(mapOption).toBeEnabled();
+    await page.locator('#main-biome').selectOption('circle-8-fraud');
+    await page.locator('#menu-start-run').click();
     await expect(page.locator('#weapon-selection-modal')).toBeVisible();
     await page.locator('#weapon-options .weapon-option').first().click();
     await expect(page.locator('#hud')).toContainText('World: Fraud (Malebolge)');
