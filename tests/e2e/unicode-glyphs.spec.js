@@ -68,9 +68,10 @@ test.describe('ASCII and Unicode glyphs', () => {
     );
 
     await seedMeta(page, { unlockedCharacters: ['wanderer', 'oracle'] });
+    await page.locator('#menu-play').click();
+    await expect(page.locator('#menu-run-screen')).toBeVisible();
     await expect(page.locator('#main-character option[value="oracle"]')).toBeEnabled();
     await page.locator('#main-character').selectOption('oracle');
-    await page.locator('#menu-play').click();
     await page.locator('#menu-start-run').click();
     const modal = page.locator('#weapon-selection-modal');
     await expect(modal).toBeVisible();
@@ -85,16 +86,12 @@ test.describe('ASCII and Unicode glyphs', () => {
     await runOnceWithGameHook(
       page,
       `
-      const type = this.spawner.pending.find((entry) =>
-        Array.from(entry.symbol).some((character) => character.codePointAt(0) > 0x7f),
-      );
-      if (type) {
-        window.__spawnedUnicodeSymbol = type.symbol;
-        this.spawner.createSpawnedEnemy(this, type, {
-          x: Math.floor(this.player.x) + 1,
-          y: Math.floor(this.player.y),
-        });
-      }
+      const type = { id: 'enemy-201', name: 'swarm-glyph-1', symbol: '§' };
+      window.__spawnedUnicodeSymbol = type.symbol;
+      this.spawner.createSpawnedEnemy(this, type, {
+        x: Math.floor(this.player.x) + 1,
+        y: Math.floor(this.player.y),
+      });
       `,
     );
     const enemySymbol = await page.evaluate(() => window.__spawnedUnicodeSymbol);

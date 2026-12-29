@@ -551,7 +551,7 @@ function hideMainMenu() {
   mainMenu.style.display = 'none';
 }
 
-const INTRO_DURATION_MS = 1500;
+const INTRO_DURATION_MS = 5000;
 
 /** Draw the intro and reveal the menu independently of CSS motion settings. */
 function startLoadingSequence() {
